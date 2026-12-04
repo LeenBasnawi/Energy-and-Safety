@@ -1,0 +1,105 @@
+/* ============================================================
+   Design Tokens — Energy & Safety Industrial Dashboard
+   ============================================================ */
+:root {
+  /* Navy scale */
+  --navy-950:  #0a0f1e;
+  --navy-900:  #0d1526;
+  --navy-800:  #132040;
+
+  /* Teal / cyan accent scale */
+  --teal-600:  #0d9488;
+  --teal-500:  #14b8a6;
+  --cyan-400:  #22d3ee;
+
+  /* Slate neutrals */
+  --slate-900: #0f172a;
+  --slate-700: #334155;
+  --slate-600: #475569;
+  --slate-400: #94a3b8;
+  --slate-200: #e2e8f0;
+  --slate-100: #f1f5f9;
+  --slate-50:  #f8fafc;
+
+  /* Semantic surfaces */
+  --surface:      #ffffff;
+  --surface-soft: #f1f5f9;
+  --bg-page:      #f0f4f8;
+
+  /* Borders */
+  --border:       #e2e8f0;
+  --border-soft:  #cbd5e1;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.09), 0 2px 4px rgba(15, 23, 42, 0.06);
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Typography */
+  --sans:    'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono:    ui-monospace, Consolas, monospace;
+
+  /* Risk colours (unchanged — consumed by RiskBadge / HumanReviewBanner) */
+  --risk-low-bg:     #d1fae5;
+  --risk-low-color:  #065f46;
+  --risk-low-border: #6ee7b7;
+
+  --risk-med-bg:     #fef3c7;
+  --risk-med-color:  #92400e;
+  --risk-med-border: #fcd34d;
+
+  --risk-high-bg:     #fee2e2;
+  --risk-high-color:  #991b1b;
+  --risk-high-border: #fca5a5;
+
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  color: var(--slate-900);
+  background: var(--bg-page);
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Reset ── */
+body {
+  margin: 0;
+  background: var(--bg-page);
+}
+
+/* ── Application root — full width, responsive ── */
+#root {
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+/* ── Suppress the old Vite scaffold heading sizes ── */
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 600;
+  color: var(--slate-900);
+}
+
+p {
+  margin: 0;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.875em;
+  background: var(--slate-100);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
