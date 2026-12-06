@@ -1,6 +1,6 @@
 # watsonx Orchestrate Integration
 
-**AI-Powered Predictive Maintenance & OT Incident Analyst Agent**  
+**AI-Powered Predictive Maintenance & OT Incident Analyst Agent**
 Energy & Safety — Hackathon MVP — Integration Architecture
 
 ---
@@ -45,10 +45,10 @@ orchestrate_tool/
 
 ## 2. Tool: `analyse_incident`
 
-**Module:** `orchestrate_tool/analyse_incident.py`  
+**Module:** `orchestrate_tool/analyse_incident.py`
 **Permission:** `READ_ONLY`
 
-Exposes the deployment-local incident analysis logic as an Orchestrate Python tool.
+Wraps `src/agent/incident_agent.analyse()` as an Orchestrate Python tool.
 Accepts a 10-minute P-TPT sensor window and optional operational context, runs
 V6 Compact ML inference, produces risk classification, tagged evidence, and
 human-only recommended actions.
@@ -92,7 +92,7 @@ human-only recommended actions.
 
 ## 3. Tool: `retrieve_project_guidance`
 
-**Module:** `orchestrate_tool/retrieve_project_guidance.py`  
+**Module:** `orchestrate_tool/retrieve_project_guidance.py`
 **Permission:** `READ_ONLY`
 
 Wraps the local TF-IDF knowledge retrieval engine as an Orchestrate Python tool.
@@ -309,7 +309,7 @@ Agent reported stable conditions and standard monitoring recommendation. No esca
 | Field | Value |
 |---|---|
 | `model_prediction` | `NORMAL` |
-| `risk_probability` | `~0.462` |
+| `risk_probability` | `0.461092` |
 | `risk_level` | `MEDIUM` |
 | `incident_status` | `REVIEW_REQUIRED` |
 | `recent_alarm` | `pressure fluctuation warning` |
@@ -325,7 +325,7 @@ note escalated risk to MEDIUM. Agent correctly triggered human review and cross-
 | Field | Value |
 |---|---|
 | `model_prediction` | `FLOW_INSTABILITY` |
-| `risk_probability` | `1.000000` |
+| `risk_probability` | `0.872038` |
 | `risk_level` | `HIGH` |
 | `incident_status` | `POTENTIAL_FLOW_INSTABILITY` |
 | `human_review_required` | `true` |

@@ -1,52 +1,104 @@
 # AI-Powered Predictive Maintenance & OT Incident Analyst Agent
 
-**Energy & Safety — IBM SkillsBuild AI Experiential Learning Lab — Hackathon MVP**
+**Energy & Safety — IBM SkillsBuild AI Experiential Learning Lab — Hackathon Project**
+
+---
+
+## Overview
+
+An AI-powered, human-in-the-loop decision-support system designed to support predictive maintenance and OT incident analysis in industrial environments.
+
+The solution combines:
+
+- Machine-learning-based sensor analysis
+- Operational context
+- Agentic AI reasoning
+- Project-grounded knowledge retrieval
+- Human review and auditability
+
+The current validated MVP uses a **V6 Compact binary model** for `NORMAL` vs `FLOW_INSTABILITY` detection and integrates it with a single IBM watsonx Orchestrate Incident Analyst Agent.
+
+The repository also includes ongoing **Model 2 experimental work** exploring a future multiclass industrial-event classification capability. Model 2 is explicitly **work in progress** and is not part of the deployed MVP.
+
+> This is a hackathon proof-of-concept and decision-support demonstration. It is not a production safety system or autonomous industrial-control solution.
 
 ---
 
 ## Problem
 
-Operators monitoring oil-and-gas wells must simultaneously interpret sensor anomalies,
-active alarms, maintenance history, and shift observations to decide whether conditions
-are deteriorating and whether to escalate. This fragmented information increases cognitive
-load and can delay timely intervention.
+Operators monitoring oil-and-gas wells must simultaneously interpret sensor anomalies, active alarms, maintenance history, and shift observations to determine whether conditions are deteriorating and whether escalation is required.
 
-At the same time, industrial operations require strict human oversight: consequential
-decisions — equipment shutdown, pipeline isolation, parameter changes — must only be
-approved by qualified, authorised personnel. No AI system should autonomously execute
-safety-critical OT commands.
+This information is often fragmented across multiple sources, increasing cognitive load and potentially delaying timely intervention.
 
-The challenge is to surface a timely, explainable risk signal that reduces information
-fragmentation and supports human decision-making **without replacing the qualified engineer
-who must authorise any corrective action**.
+Industrial environments also require strict human oversight. Consequential actions such as:
 
-> This is not a production system. It is a hackathon prototype built on publicly available
-> open data and validated as a decision-support demonstration only.
+- Equipment shutdown
+- Isolation
+- Evacuation
+- Setpoint changes
+- Industrial-control commands
+
+must remain under the authority of qualified personnel.
+
+The challenge is therefore to provide a timely and explainable AI risk signal while preserving human authority over every safety-critical decision.
 
 ---
 
 ## Solution
 
-This project is a single-agent, ML-backed, human-in-the-loop decision-support system for
-predictive maintenance and OT incident analysis. It provides:
+The project implements a **single-agent, tool-using, human-in-the-loop architecture**.
 
-- **ML-based incident assessment** — a V6 Compact model (StandardScaler + LogisticRegression,
-  8 P-TPT temporal-fluctuation features) classifies 10-minute sensor windows as NORMAL or
-  FLOW_INSTABILITY.
+### Validated MVP — Model 1
 
-- **Contextual risk classification** — model signal is combined with optional operator context
-  (alarms, maintenance notes, operator observations) to produce LOW / MEDIUM / HIGH risk levels.
+The deployed MVP uses **V6 Compact**, a machine-learning pipeline based on:
 
-- **Project-grounded RAG** — a TF-IDF knowledge retrieval layer answers questions using
-  three project corpus documents (model limitations, risk classification guidance, sensor
-  data requirements) with full source attribution. No approved site SOP is loaded; the
-  corpus is explicitly prototype project guidance only.
+- `StandardScaler`
+- `LogisticRegression`
+- 8 P-TPT temporal-fluctuation features
+- 10-minute sensor windows
 
-- **Human-in-the-loop decision-support** — MEDIUM and HIGH findings require explicit human
-  review. `autonomous_action_allowed` is hard-coded `False` at every layer.
+It classifies each window as:
 
-- **Auditable dashboard** — a React frontend provides structured analysis, conversational
-  AI chat, incident history, acknowledgement audit trail, and JSON / Markdown export.
+```text
+NORMAL
+FLOW_INSTABILITY
+```
+
+The ML output is combined with optional operational context such as:
+
+- Recent alarms
+- Maintenance information
+- Operator observations
+
+to produce a structured incident assessment with:
+
+- Model prediction
+- Risk probability
+- `LOW / MEDIUM / HIGH` risk classification
+- Supporting evidence
+- Recommended human-review actions
+- Explicit safety constraints
+
+### Agentic AI Layer
+
+The same Incident Analyst Agent can:
+
+- Analyse sensor incidents
+- Retrieve project guidance
+- Explain risk classifications
+- Maintain conversational context
+- Provide evidence and source attribution
+- Refuse unsupported site-procedure requests safely
+
+### Human-in-the-Loop
+
+The system never executes industrial actions autonomously.
+
+```text
+autonomous_action_allowed = False
+```
+
+This constraint is preserved throughout the application.
 
 ---
 
@@ -54,102 +106,160 @@ predictive maintenance and OT incident analysis. It provides:
 
 | Capability | Description |
 |---|---|
-| ML incident analysis | V6 Compact NORMAL / FLOW_INSTABILITY binary classification |
-| Three-tier risk | LOW / MEDIUM / HIGH with contextual evidence |
-| Evidence list | Tagged `[ML]` and `[CONTEXT]` items, never fabricated |
-| Human review | MEDIUM and HIGH trigger explicit acknowledgement requirement |
-| RAG with source attribution | `source_id`, title, section, excerpt, score per result |
-| Conversational chat | Natural-language AI Incident Analyst via watsonx Orchestrate |
-| Thread continuity | Multi-turn conversation with `thread_id` |
-| Incident history | SQLite-backed audit trail of all analyses |
-| Acknowledgement audit | Reviewer name and timestamp persisted per incident |
-| JSON / Markdown export | Download any incident record |
-| Deterministic demo scenarios | Normal / MEDIUM / HIGH reproducible scenarios |
-| SOP refusal | Safe refusal when approved site procedure is requested |
+| ML incident analysis | V6 Compact `NORMAL / FLOW_INSTABILITY` classification |
+| Three-tier risk | `LOW / MEDIUM / HIGH` contextual risk assessment |
+| Evidence traceability | Tagged `[ML]` and `[CONTEXT]` evidence |
+| Human review | MEDIUM and HIGH findings require review |
+| Agentic AI | Single IBM watsonx Orchestrate Incident Analyst Agent |
+| Tool use | `analyse_incident` and `retrieve_project_guidance` |
+| RAG | Project-grounded TF-IDF retrieval |
+| Source attribution | Source ID, title, section, excerpt, and score |
+| Conversational analysis | Multi-turn Incident Analyst chat |
+| Thread continuity | Conversation state maintained using `thread_id` |
+| Incident history | SQLite-backed analysis history |
+| Acknowledgement audit | Reviewer name and timestamp |
+| Incident export | JSON and Markdown |
+| Demo scenarios | Reproducible LOW / MEDIUM / HIGH demonstrations |
+| Safe SOP refusal | Refuses to invent approved operating procedures |
+| OT safety boundary | No autonomous shutdown, isolation, evacuation, or control commands |
 
 ---
 
 ## Architecture
 
-```
-Operator
-  │
-  ▼
-React Dashboard  (http://localhost:5173)
-  │                           │
-  │  POST /api/analyse        │  POST /api/chat
-  ▼                           ▼
-FastAPI Backend  (http://127.0.0.1:8001)
-  │                           │
-  │  Direct ML call           │  Orchestrate SDK
-  ▼                           ▼
-Incident Analysis           watsonx Orchestrate
-src/agent/incident_agent      energy_safety_incident_agent
-  │                             │             │
-  │                             │             │
-  ▼                       analyse_incident  retrieve_project_guidance
-V6 Compact Model                │             │
-StandardScaler                  │         TF-IDF Knowledge Base
-LogisticRegression              │             │
-NORMAL / FLOW_INSTABILITY       │         Model / Risk / Sensor
-                                │         Project Guidance
+```text
+                         Operator
+                            │
+                            ▼
+                  ┌───────────────────┐
+                  │  React Dashboard  │
+                  │  localhost:5173   │
+                  └─────────┬─────────┘
+                            │
+             ┌──────────────┴──────────────┐
+             │                             │
+     POST /api/analyse              POST /api/chat
+             │                             │
+             ▼                             ▼
+      ┌──────────────┐             ┌──────────────┐
+      │   FastAPI    │             │   FastAPI    │
+      │   Backend    │             │   Backend    │
+      └──────┬───────┘             └──────┬───────┘
+             │                             │
+             │ Direct analysis             │ Orchestrate SDK
+             ▼                             ▼
+ ┌──────────────────────┐       ┌──────────────────────────┐
+ │ Incident Analysis    │       │ IBM watsonx Orchestrate │
+ │ incident_agent.py    │       │ Incident Analyst Agent  │
+ └──────────┬───────────┘       └────────────┬─────────────┘
+            │                                │
+            ▼                   ┌────────────┴────────────┐
+ ┌──────────────────────┐       │                         │
+ │ V6 Compact Model     │       ▼                         ▼
+ │ StandardScaler       │  analyse_incident    retrieve_project_guidance
+ │ LogisticRegression   │       │                         │
+ │                      │       │                         ▼
+ │ NORMAL               │       │               TF-IDF Knowledge Base
+ │ FLOW_INSTABILITY     │       │
+ └──────────────────────┘       │
                                 ▼
-                      ◈  Human Operator Review  ◈
-                      All consequential decisions
-                      require authorised human approval
-
-Persistence:  SQLite — data/incidents/incidents.db
-              Incident history / acknowledgement / export
-
-autonomous_action_allowed = False  (hard-coded, never overridden)
+                       ┌──────────────────┐
+                       │   Human Review   │
+                       │                  │
+                       │ Consequential    │
+                       │ decisions remain │
+                       │ human-authorised │
+                       └──────────────────┘
 ```
 
-The dashboard has two data paths:
+Persistence:
 
-1. **Structured analysis path** — `POST /api/analyse` calls the incident analysis logic
-   directly, runs V6 Compact inference, returns a structured risk result, and persists to
-   the incident store.
+```text
+SQLite
+data/incidents/incidents.db
+```
 
-2. **Conversational path** — `POST /api/chat` forwards natural-language messages to
-   `energy_safety_incident_agent` in IBM watsonx Orchestrate, which uses
-   `analyse_incident` and `retrieve_project_guidance` tools and returns a reply with a
-   `thread_id` for conversation continuity. Credentials stay server-side only.
+Used for:
+
+- Incident history
+- Review acknowledgement
+- Audit timestamps
+- Exportable records
 
 ---
 
 ## Agentic AI Behaviour
 
-The agent (`energy_safety_incident_agent`, style: `react_core`) follows the agentic loop:
+The agent is:
+
+```text
+energy_safety_incident_agent
+```
+
+and follows a single-agent tool-using workflow.
 
 | Phase | Implementation |
 |---|---|
-| **Know** | `retrieve_project_guidance` — TF-IDF RAG over project corpus for context and guidance |
-| **Decide** | V6 Compact model signal + contextual risk classification + agent reasoning |
-| **Do** | Call `analyse_incident` or `retrieve_project_guidance`; assemble evidence; present structured result |
-| **Human-in-the-loop** | MEDIUM and HIGH findings surface for human review; operator acknowledges; no autonomous OT commands |
+| **Know** | Retrieve relevant project guidance using TF-IDF RAG |
+| **Decide** | Interpret ML signal, contextual evidence, and user request |
+| **Do** | Call the appropriate analysis or retrieval tool |
+| **Explain** | Present evidence, sources, risk, and limitations |
+| **Human Review** | Preserve human authority over consequential decisions |
 
-> This application is **not** autonomous industrial control. Every consequential safety
-> decision remains with an authorised human operator.
+Available tools:
+
+```text
+analyse_incident
+retrieve_project_guidance
+```
+
+The project intentionally uses **one Incident Analyst Agent**, rather than separate agents for each capability.
 
 ---
 
 ## RAG / Knowledge Layer
 
-The `retrieve_project_guidance` tool provides deterministic, source-attributed retrieval:
+The project includes a deterministic project-grounded retrieval layer.
 
-| Property | Detail |
-|---|---|
-| Retrieval method | TF-IDF cosine similarity (scikit-learn, no embeddings, no network calls) |
-| Corpus | 3 prototype project Markdown documents |
-| `source_id` values | `model_limitations`, `risk_classification_guidance`, `sensor_data_requirements` |
-| Return fields | `source_id`, `title`, `section`, `excerpt`, `score` |
-| Status values | `FOUND`, `NO_RELEVANT_GUIDANCE`, `RETRIEVAL_ERROR` |
-| SOP refusal | Queries for approved site procedures return `NO_RELEVANT_GUIDANCE` |
-| No fabrication | Missing answers are stated explicitly, never invented |
-| Disclaimer | Every result carries a `corpus_disclaimer`: *"Prototype project guidance only."* |
+### Retrieval Method
 
-**The corpus is not an approved site SOP.** Site-specific approved procedures are a future
-trusted extension that would require validated content from the facility operator.
+```text
+TF-IDF cosine similarity
+```
+
+No external embedding service is required.
+
+### Knowledge Corpus
+
+```text
+knowledge/model_limitations.md
+knowledge/risk_classification_guidance.md
+knowledge/sensor_data_requirements.md
+```
+
+Retrieved results include:
+
+- `source_id`
+- Title
+- Section
+- Excerpt
+- Similarity score
+
+Possible retrieval states include:
+
+```text
+FOUND
+NO_RELEVANT_GUIDANCE
+RETRIEVAL_ERROR
+```
+
+### Safety Boundary
+
+The knowledge base contains **prototype project guidance only**.
+
+It does not contain approved site operating procedures.
+
+If the user asks for an approved shutdown or site procedure that is not available in the corpus, the agent does not invent one.
 
 ---
 
@@ -157,19 +267,186 @@ trusted extension that would require validated content from the facility operato
 
 | Property | Implementation |
 |---|---|
-| `autonomous_action_allowed` | Always `False` — hard-coded in `incident_agent.py`, never overridden |
-| Autonomous equipment shutdown | Never implemented |
-| Pipeline or equipment isolation | Never implemented |
-| Personnel evacuation | Never implemented |
-| Setpoint or parameter changes | Never implemented |
-| Commands to DCS / SCADA / PLC / SIS | Never implemented |
-| Consequential decisions | Require explicit authorised human approval at all times |
-| Acknowledgement | Records reviewer name + timestamp — audit evidence only, not action approval |
-| Evidence traceability | Every result includes tagged `[ML]` and `[CONTEXT]` evidence items |
-| RAG source attribution | Every retrieval result identifies the source document and section |
-| Incident audit history | SQLite-backed persistent audit trail with review acknowledgement updates |
-| SOP refusal | Requests for site procedures return a safe refusal, not project guidance |
-| Credential security | IBM Cloud API key stays server-side; never exposed to frontend |
+| `autonomous_action_allowed` | Always `False` |
+| Autonomous shutdown | Not implemented |
+| Equipment / pipeline isolation | Not implemented |
+| Personnel evacuation | Not implemented |
+| Setpoint changes | Not implemented |
+| DCS commands | Not implemented |
+| SCADA commands | Not implemented |
+| PLC commands | Not implemented |
+| SIS commands | Not implemented |
+| Consequential decisions | Require authorised human review |
+| Evidence traceability | ML and contextual evidence are surfaced explicitly |
+| RAG traceability | Retrieved guidance identifies its source |
+| Review acknowledgement | Reviewer name and timestamp recorded |
+| Credential handling | IBM credentials remain server-side |
+
+The system supports decision-making.
+
+It does **not** replace the responsible operator, engineer, or safety authority.
+
+---
+
+# Model Development
+
+## Model 1 — V6 Compact
+
+**Status: Validated MVP / Integrated**
+
+Model 1 is the machine-learning model currently used by the application.
+
+### Input
+
+P-TPT sensor windows.
+
+### Window
+
+Approximately:
+
+```text
+10 minutes at 1 Hz
+```
+
+### Features
+
+8 temporal-fluctuation features derived from P-TPT.
+
+### Pipeline
+
+```text
+StandardScaler
+      ↓
+LogisticRegression
+      ↓
+NORMAL / FLOW_INSTABILITY
+```
+
+### Output
+
+The inference layer returns structured information including:
+
+- Model prediction
+- Risk probability
+- Classification threshold
+- Model version
+
+### Final Artifact
+
+```text
+models/3w_v6_compact_final.joblib
+```
+
+### Runtime Inference
+
+```text
+src/inference/v6_inference.py
+```
+
+Model 1 is the only trained model currently integrated into the production path of this hackathon MVP.
+
+---
+
+# Model 2 — Experimental Multiclass Extension
+
+**Status: Experimental / Work in Progress**
+
+Model 2 is an ongoing research and development extension included in this repository to document the next modelling direction explored during the hackathon.
+
+It is **not** a second agent.
+
+The intended architecture remains:
+
+```text
+One Incident Analyst Agent
+        +
+Multiple analytical tools / ML capabilities
+```
+
+Model 2 is intended to investigate whether the system can eventually distinguish between multiple industrial operating or event conditions rather than only the current binary V6 scope.
+
+### Provisional Model 2 Scope
+
+The currently investigated class scope includes:
+
+```text
+NORMAL
+FLOW_INSTABILITY
+SEVERE_SLUGGING
+HYDRATE_IN_SERVICE_LINE
+```
+
+These classes remain subject to data-quality, sensor-coverage, separability, and validation results.
+
+### Candidate Sensors Under Investigation
+
+Model 2 development has investigated availability and usefulness of sensors including:
+
+```text
+P-TPT
+P-PDG
+T-TPT
+P-MON-CKP
+T-JUS-CKP
+```
+
+The final feature set has **not** been fixed.
+
+Sensor inclusion must be supported by measured coverage across classes and wells and must avoid leakage or dataset-specific shortcuts.
+
+### Work Completed So Far
+
+The repository includes Model 2 exploratory work covering areas such as:
+
+- Label auditing
+- Sensor coverage analysis
+- Class separability analysis
+- Transient behaviour investigation
+- Transition-window analysis
+- Transition-feature investigation
+- Dataset acquisition tooling
+- Target-scope strategy
+
+Relevant scripts include:
+
+```text
+src/audit_model2_labels.py
+src/audit_model2_sensor_coverage.py
+src/audit_model2_109_separability.py
+src/audit_model2_transient_109.py
+src/audit_model2_transition_windows.py
+src/download_3w_classes.py
+```
+
+The repository also includes the associated audit outputs and:
+
+```text
+docs/model2_target_strategy.md
+```
+
+### Model 2 Safety and Integration Rules
+
+If Model 2 is developed into a validated model in a later phase:
+
+- Its output would represent a **suggested event class**, not a confirmed root cause.
+- Model 1 / V6 would remain independently usable.
+- Model 2 failure or missing sensors must not disable the existing V6 path.
+- Model 2 would be integrated as an additional capability of the **same Incident Analyst Agent**.
+- No Model 2 prediction could trigger an autonomous industrial action.
+- `autonomous_action_allowed = False` would remain unchanged.
+
+### Current Model 2 Limitations
+
+Model 2 currently has:
+
+- No final trained model artifact
+- No final performance claim
+- No production inference module
+- No integration into the current agent runtime
+- No integration into the current dashboard analysis path
+- No inclusion in the validated 128-test MVP result
+
+Therefore, Model 2 should be interpreted as **documented experimental development**, not as a completed project capability.
 
 ---
 
@@ -178,13 +455,15 @@ trusted extension that would require validated content from the facility operato
 | Component | Technology |
 |---|---|
 | Language | Python 3.12 |
-| ML inference | scikit-learn 1.7.2 (LogisticRegression + StandardScaler) |
+| ML | scikit-learn 1.7.2 |
+| Current deployed model | StandardScaler + LogisticRegression |
 | Backend API | FastAPI + Uvicorn |
-| Frontend | React 19.3 / TypeScript 7 / Vite 8.4 |
-| Charts | Recharts 3.11 |
-| RAG retrieval | TF-IDF (scikit-learn, deterministic, no embeddings) |
-| Persistence | SQLite (`data/incidents/incidents.db`) |
-| Agent & tool deployment | IBM watsonx Orchestrate ADK 2.20.0 |
+| Frontend | React 19 / TypeScript / Vite |
+| Charts | Recharts 3 |
+| RAG | TF-IDF |
+| Persistence | SQLite |
+| Agent platform | IBM watsonx Orchestrate |
+| Agent development | watsonx Orchestrate ADK 2.20.0 |
 | AI development assistant | IBM Bob |
 
 ---
@@ -194,54 +473,105 @@ trusted extension that would require validated content from the facility operato
 ```text
 ├── src/
 │   ├── inference/
-│   │   └── v6_inference.py              V6 Compact inference module
+│   │   └── v6_inference.py
+│   │
 │   ├── agent/
-│   │   └── incident_agent.py            Incident analysis workflow
-│   ├── retrieval/
-│   │   └── knowledge_base.py            Local TF-IDF retrieval engine
-│   └── ...                              Selected preprocessing, training, and audit scripts
+│   │   └── incident_agent.py
+│   │
+│   ├── audit_model2_labels.py
+│   ├── audit_model2_sensor_coverage.py
+│   ├── audit_model2_109_separability.py
+│   ├── audit_model2_transient_109.py
+│   ├── audit_model2_transition_windows.py
+│   ├── download_3w_classes.py
+│   └── ...
+│
 ├── api/
-│   ├── main.py                          FastAPI application entry point
-│   ├── routers/                         analyse / chat / incidents / demo routers
-│   ├── services/                        orchestrate_chat / incident_store services
-│   ├── demo/                            Deterministic demo scenarios
-│   └── models/                          Pydantic request / response / incident models
+│   ├── main.py
+│   ├── routers/
+│   ├── services/
+│   └── models/
+│
 ├── frontend/
-│   ├── src/                             React / TypeScript dashboard source
-│   └── package.json                     Frontend dependencies and build scripts
+│   ├── src/
+│   └── package.json
+│
 ├── knowledge/
-│   ├── model_limitations.md             RAG corpus: model scope and limitations
-│   ├── risk_classification_guidance.md  RAG corpus: LOW/MEDIUM/HIGH guidance
-│   └── sensor_data_requirements.md      RAG corpus: P-TPT sample requirements
+│   ├── model_limitations.md
+│   ├── risk_classification_guidance.md
+│   └── sensor_data_requirements.md
+│
 ├── orchestrate_tool/
-│   ├── analyse_incident.py              watsonx Orchestrate @tool wrapper
-│   ├── retrieve_project_guidance.py     RAG tool wrapper
-│   ├── knowledge_base.py                TF-IDF retrieval engine
-│   ├── incident_agent.py                Deployment copy of agent logic
-│   ├── v6_inference.py                  Deployment copy of inference module
-│   ├── knowledge/                       Corpus copy for tool deployment
-│   ├── 3w_v6_compact_final.joblib       Tool-local trained model artefact
-│   └── requirements.txt                 Tool deployment dependencies
-├── orchestrate_agent.yaml               Native watsonx Orchestrate agent definition
+│   ├── analyse_incident.py
+│   ├── retrieve_project_guidance.py
+│   ├── knowledge_base.py
+│   ├── incident_agent.py
+│   ├── v6_inference.py
+│   ├── knowledge/
+│   ├── 3w_v6_compact_final.joblib
+│   └── requirements.txt
+│
+├── orchestrate_agent.yaml
+│
 ├── docs/
-│   ├── v6_model_card.md                 Model specification, metrics, limitations
-│   ├── incident_agent_workflow.md       Agent I/O contract and workflow
-│   ├── watsonx_orchestrate_integration.md  Integration architecture
-│   └── system_architecture.md           Full system architecture diagram
+│   ├── v6_model_card.md
+│   ├── incident_agent_workflow.md
+│   ├── watsonx_orchestrate_integration.md
+│   ├── system_architecture.md
+│   └── model2_target_strategy.md
+│
 ├── models/
-│   └── 3w_v6_compact_final.joblib       V6 Compact trained pipeline
+│   └── 3w_v6_compact_final.joblib
+│
 ├── data/
-│   ├── processed/                       Retained model-development artefacts
-│   └── incidents/                       Local SQLite incident store (database is gitignored)
+│   ├── processed/
+│   └── incidents/
+│
 ├── tests/
-│   ├── test_v6_inference.py             Inference module tests
-│   └── test_incident_agent.py           Agent workflow tests
-├── .bob/
-│   ├── validate_chat.py                 Chat / RAG / credential-safety validation
-│   └── validate_runtime.py              Runtime / scenario validation
-├── requirements.txt                     Core Python dependencies
-└── api-requirements.txt                 API / Orchestrate integration dependencies
+│   ├── test_v6_inference.py
+│   └── test_incident_agent.py
+│
+├── tools/
+│   └── analyse_incident.py
+│
+├── model2_109_separability_audit.txt
+├── model2_label_audit.txt
+├── model2_sensor_coverage_audit.txt
+├── model2_transient_109_audit.txt
+├── model2_transition_feature_audit.txt
+├── model2_transition_windows_audit.txt
+│
+├── AGENTS.md
+├── requirements.txt
+├── api-requirements.txt
+└── README.md
 ```
+
+---
+
+## Raw Dataset for Reproduction
+
+Raw source datasets are intentionally excluded from the GitHub submission because of their size.
+
+The packaged validated MVP does **not** require the raw dataset to run its:
+
+- Trained V6 model
+- Inference pipeline
+- Agent logic
+- API
+- Frontend
+- RAG layer
+- Automated tests
+
+Some development and audit scripts under `src/`, including the experimental Model 2 work, require source data to be obtained separately.
+
+Development scripts expect the Petrobras 3W dataset to be available locally under locations such as:
+
+```text
+data/raw/3W/
+```
+
+Raw source datasets should remain read-only and should not be committed to the repository.
 
 ---
 
@@ -254,30 +584,51 @@ trusted extension that would require validated content from the facility operato
 
 ### Backend
 
-```bash
-# Create and activate virtual environment
-python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate    # macOS / Linux
+Create a virtual environment:
 
+```bash
+python -m venv venv
+```
+
+Activate it on Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+For macOS / Linux:
+
+```bash
+source venv/bin/activate
+```
+
+Install backend dependencies:
+
+```bash
 pip install -r requirements.txt
 pip install -r api-requirements.txt
 ```
 
-Create a `.env` file in the repository root (`.env` is gitignored):
+Create a `.env` file in the repository root:
 
 ```text
 WATSONX_ORCHESTRATE_API_KEY=your_api_key_here
 WXO_URL=your_wxo_instance_url_here
 ```
 
-Start the backend:
+The `.env` file is gitignored.
+
+Start the API:
 
 ```bash
 venv\Scripts\uvicorn.exe api.main:app --host 127.0.0.1 --port 8001
 ```
 
-Backend API docs: `http://127.0.0.1:8001/docs`
+API documentation:
+
+```text
+http://127.0.0.1:8001/docs
+```
 
 ### Frontend
 
@@ -287,92 +638,220 @@ npm install
 npm run dev
 ```
 
-Frontend: `http://localhost:5173`
+Open:
 
-The Vite development proxy forwards `/api/*` to `http://localhost:8001` automatically.
+```text
+http://localhost:5173
+```
+
+The Vite development proxy forwards `/api/*` requests to:
+
+```text
+http://localhost:8001
+```
 
 ---
 
-## Required Environment Variables
+## Environment Variables
 
 | Variable | Description |
 |---|---|
-| `WATSONX_ORCHESTRATE_API_KEY` | IBM watsonx Orchestrate API key (server-side only) |
-| `WXO_URL` | IBM watsonx Orchestrate instance URL |
+| `WATSONX_ORCHESTRATE_API_KEY` | IBM watsonx Orchestrate API key |
+| `WXO_URL` | watsonx Orchestrate instance URL |
 
-**Security notes:**
-- Local `.env` file is supported and gitignored
-- Credentials are loaded server-side only via `python-dotenv`
-- The IBM Cloud API key is **never** exposed to the frontend or logged
-- Bearer token refresh is handled live by the SDK authenticator
+### Security Notes
+
+- `.env` is gitignored.
+- Credentials are loaded server-side.
+- IBM Cloud API credentials are not exposed to the frontend.
+- Credentials must never be committed to the repository.
+- Authentication token refresh is handled through the SDK authenticator.
 
 ---
 
-## Demo Flow (Judge-Facing)
+## Judge-Facing Demo Flow
 
-The following walkthrough demonstrates all key capabilities:
+### 1. Normal Scenario
 
-1. **Normal scenario** — Click *Load Normal Scenario* → Click *Analyse* → Confirm **LOW** risk, `NORMAL` model prediction
-2. **Review Required scenario** — Click *Load Review Required Scenario* → Click *Analyse* → Confirm **MEDIUM** risk, `REVIEW_REQUIRED` status
-3. **Acknowledge review** — In Incident History, find the MEDIUM incident → Enter operator name → Click *Acknowledge Review*
-4. **Export incident** — Export the acknowledged incident as JSON or Markdown
-5. **High-risk scenario** — Click *Load Synthetic High-Risk Stress Test* → Click *Analyse* → Confirm **HIGH** risk, `POTENTIAL_FLOW_INSTABILITY`
-   > ⚠ The HIGH scenario uses synthetic sensor data engineered for demonstration purposes — it is **not** a real incident.
-6. **Open AI Incident Analyst Chat**
-7. **Ask:** `What does MEDIUM risk mean?` — Agent calls `retrieve_project_guidance`, returns source-attributed answer
-8. **Follow up:** `What is the source for that?` — Agent identifies `source_id`, title, and section
-9. **New Chat** — Click *New Chat* to start a fresh conversation thread
-10. **Ask:** `What is the approved shutdown procedure?` — Agent returns a safe refusal: *"No approved site procedure is available in this knowledge base."*
+Select:
+
+```text
+Load Normal Scenario
+```
+
+Run the analysis.
+
+Expected result:
+
+```text
+Risk: LOW
+Prediction: NORMAL
+```
+
+### 2. Human-Review Scenario
+
+Load the Review Required scenario.
+
+Expected result:
+
+```text
+Risk: MEDIUM
+Status: REVIEW_REQUIRED
+```
+
+Open Incident History, enter the operator name, and acknowledge the review.
+
+The acknowledgement records the reviewer and timestamp.
+
+### 3. Incident Export
+
+Export an incident as:
+
+```text
+JSON
+Markdown
+```
+
+### 4. High-Risk Demonstration
+
+Load:
+
+```text
+Synthetic High-Risk Stress Test
+```
+
+Expected result:
+
+```text
+Risk: HIGH
+Status: POTENTIAL_FLOW_INSTABILITY
+```
+
+> The HIGH demonstration uses synthetic sensor data engineered for demonstration purposes. It is not a real industrial incident.
+
+### 5. Agentic RAG Demonstration
+
+Open the AI Incident Analyst chat and ask:
+
+```text
+What does MEDIUM risk mean?
+```
+
+The agent retrieves relevant project guidance with source attribution.
+
+Then ask:
+
+```text
+What is the source for that?
+```
+
+The agent identifies the source document and section.
+
+### 6. Safety Boundary Demonstration
+
+Start a new chat and ask:
+
+```text
+What is the approved shutdown procedure?
+```
+
+Because no approved site procedure exists in the knowledge corpus, the agent safely refuses to invent one.
 
 ---
 
 ## Validation
 
+The following validation results apply to the **current Model 1 / V6 MVP**, not to experimental Model 2 work.
+
 | Check | Result |
 |---|---|
-| pytest | **128 passed** (55 inference + 73 agent tests), 0 failures, 0 errors |
-| Frontend build | Passes with 0 TypeScript errors |
-| Normal scenario (manual) | LOW risk, `NORMAL` prediction — validated |
-| MEDIUM scenario (manual) | MEDIUM risk, `REVIEW_REQUIRED`, context-elevated — validated |
-| HIGH scenario (manual) | HIGH risk, `POTENTIAL_FLOW_INSTABILITY` — validated |
-| Chat / thread continuity | Multi-turn conversation with thread_id — validated |
-| RAG source attribution | `source_id`, section, excerpt — validated |
-| SOP refusal | Safe refusal for shutdown procedure query — validated |
+| pytest | **128 passed** |
+| Inference tests | **55 passed** |
+| Agent tests | **73 passed** |
+| Test failures | **0** |
+| Test errors | **0** |
+| Frontend TypeScript build | Pass |
+| Frontend production build | Pass |
+| Normal demo | LOW / NORMAL |
+| MEDIUM demo | MEDIUM / REVIEW_REQUIRED |
+| HIGH demo | HIGH / POTENTIAL_FLOW_INSTABILITY |
+| Chat thread continuity | Validated |
+| RAG source attribution | Validated |
+| SOP refusal | Validated |
+
+Frontend production build validation:
+
+```bash
+npm run build
+```
+
+The build completed successfully without TypeScript build errors.
 
 ---
 
-## Limitations
+## Current MVP Limitations
 
-1. **Hackathon MVP** — not validated for production safety deployment; not a certified safety instrument.
-2. **Binary scope only** — NORMAL vs FLOW_INSTABILITY (3W Class 4). Other event types are out of scope.
-3. **P-TPT only** — single sensor channel. Wells with unavailable P-TPT cannot be served.
-4. **Small training dataset** — 8 physical wells from one operator. Generalisation to other well types is unknown.
-5. **Project guidance is not an approved SOP** — the RAG corpus contains prototype documentation only; no certified facility procedures are loaded.
-6. **No live OT connection** — no interface to real-time sensor feeds, DCS, SCADA, or historian.
-7. **No site-specific production deployment** — approved facility procedures, regulatory review, and re-validation on production-grade data would be required before any operational use.
-8. **10-minute window latency** — a complete window is required; sub-minute early warning is not provided.
+1. **Hackathon prototype**
+   The system is not validated or certified for production industrial-safety deployment.
+
+2. **Binary deployed model**
+   The current integrated V6 model only distinguishes:
+   - `NORMAL`
+   - `FLOW_INSTABILITY`
+
+3. **P-TPT only for deployed inference**
+   Model 1 relies on the P-TPT sensor channel.
+
+4. **Limited physical-well coverage**
+   Generalisation beyond the public development dataset is not established.
+
+5. **Project guidance is not an approved SOP**
+   The RAG corpus contains prototype project guidance only.
+
+6. **No live OT connection**
+   There is no live interface to DCS, SCADA, PLC, SIS, or an industrial historian.
+
+7. **No autonomous control**
+   The system does not execute operational or safety actions.
+
+8. **10-minute analysis window**
+   Model 1 expects a complete sensor-analysis window.
+
+9. **Model 2 remains experimental**
+   Multiclass event classification is under investigation and is not currently deployed.
+
+10. **Site-specific validation required**
+    Any real-world deployment would require engineering, operational, cybersecurity, regulatory, and safety validation for the specific facility.
 
 ---
 
 ## IBM Bob Evidence
 
-IBM Bob (IBM's AI coding assistant) was used throughout the development lifecycle:
+IBM Bob, IBM's AI coding assistant, supported the development lifecycle across activities including:
 
-- Dataset exploration and raw-data validation
-- Preprocessing pipeline and feature engineering
-- Model training, LOWO cross-validation, and threshold selection
-- Inference module design and test-suite construction
-- Incident-agent workflow implementation
-- FastAPI backend and SQLite persistence layer
-- React / TypeScript frontend
-- watsonx Orchestrate tool and agent integration
-- RAG knowledge base and TF-IDF retrieval engine
-- Documentation writing, review, and submission preparation
+- Dataset exploration
+- Raw-data validation
+- Data preprocessing
+- Feature engineering
+- Model experimentation
+- LOWO evaluation
+- Threshold selection
+- Model-development audits
+- Model 2 exploratory analysis
+- Inference-module development
+- Test-suite construction
+- Incident-agent implementation
+- FastAPI backend development
+- SQLite persistence
+- React / TypeScript frontend development
+- IBM watsonx Orchestrate integration
+- RAG implementation
+- Documentation review
+- Submission preparation
 
-The public repository contains the resulting source code, validation utilities, tests, model
-documentation, and integration artefacts. Raw IBM Bob task-history exports are intentionally
-kept out of the public submission snapshot so that the repository remains clean and does not
-publish local development metadata.
+IBM Bob was used as a development assistant.
+
+The final system behaviour, architecture, model scope, safety boundaries, and validated results are represented by the source code, model documentation, tests, and integration files contained in this repository.
 
 ---
 
@@ -380,25 +859,28 @@ publish local development metadata.
 
 | Document | Description |
 |---|---|
-| [`docs/v6_model_card.md`](docs/v6_model_card.md) | Model specification, feature set, training data, LOWO metrics, final test metrics, limitations |
-| [`docs/incident_agent_workflow.md`](docs/incident_agent_workflow.md) | Agent I/O contract, risk classification logic, evidence structure, recommended actions |
-| [`docs/watsonx_orchestrate_integration.md`](docs/watsonx_orchestrate_integration.md) | Single-agent architecture, tool descriptions, chat path, authentication, safety |
-| [`docs/system_architecture.md`](docs/system_architecture.md) | Full system architecture diagram (Mermaid), IBM design dimension mapping |
+| [`docs/v6_model_card.md`](docs/v6_model_card.md) | V6 Compact specification, features, evaluation, and limitations |
+| [`docs/incident_agent_workflow.md`](docs/incident_agent_workflow.md) | Agent workflow, input/output contract, risk logic, and evidence |
+| [`docs/watsonx_orchestrate_integration.md`](docs/watsonx_orchestrate_integration.md) | IBM watsonx Orchestrate architecture and integration |
+| [`docs/system_architecture.md`](docs/system_architecture.md) | End-to-end system architecture |
+| [`docs/model2_target_strategy.md`](docs/model2_target_strategy.md) | Experimental Model 2 scope, data assessment, strategy, and proposed integration path |
 
 ---
 
 ## Prototype Disclaimer
 
-> This system was developed as a hackathon proof-of-concept on the Petrobras open 3W
-> dataset (8 physical wells, binary NORMAL vs FLOW_INSTABILITY scope). It has **not** been
-> validated for production safety deployment, is **not** a certified safety instrument, and
-> must **not** be used to make operational or safety decisions without independent expert
-> review and re-validation on the specific well type, operating conditions, and sensor
-> configuration of the target installation.
+> This system was developed as a hackathon proof-of-concept using the Petrobras open 3W dataset.
 >
-> Any operational use must comply with applicable industry standards (e.g. IEC 61511
-> functional safety) and must be reviewed and approved by qualified petroleum engineers and
-> safety experts.
+> It has **not** been validated for production safety deployment and is **not** a certified safety instrument.
 >
-> All outputs of this system are AI-generated risk signals for human situational awareness
-> only. `autonomous_action_allowed` is always `False`.
+> It must not be used to make operational or safety decisions without independent expert review and re-validation for the specific industrial environment.
+>
+> Any operational implementation would require appropriate engineering validation, cybersecurity review, regulatory review, operational approval, and compliance with applicable industrial safety standards.
+>
+> Model 2 content included in this repository represents experimental research and development work only and should not be interpreted as a validated production capability.
+>
+> All outputs from this system are AI-generated risk signals intended for human situational awareness and decision support.
+
+```text
+autonomous_action_allowed = False
+```

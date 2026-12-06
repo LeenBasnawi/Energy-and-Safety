@@ -1,8 +1,8 @@
 # V6 Compact Model Card
 
-**Model name:** V6 Compact  
-**Task:** Binary classification — NORMAL vs FLOW_INSTABILITY  
-**Dataset:** Petrobras 3W open dataset (Real wells, Class 0 and Class 4)  
+**Model name:** V6 Compact
+**Task:** Binary classification — NORMAL vs FLOW_INSTABILITY
+**Dataset:** Petrobras 3W open dataset (Real wells, Class 0 and Class 4)
 **Status:** Hackathon proof-of-concept. **NOT validated for production deployment.**
 
 ---
@@ -207,30 +207,23 @@ Any use in an operational context must:
 
 ---
 
-## Artefacts and Reproducibility Notes
+## Artefact and Reproducibility
 
 | Artefact | Location |
 |----------|----------|
 | Trained pipeline | `models/3w_v6_compact_final.joblib` |
+| Training script | `src/v6_final_test_evaluation.py` |
 | Inference module | `src/inference/v6_inference.py` |
 | Test suite | `tests/test_v6_inference.py` |
-| Final evaluation script | `src/v6_final_test_evaluation.py` |
-| Feature audit script | `src/v4_dynamic_feature_audit.py` |
-| LOWO diagnostic script | `src/v6_compact_lowo_diagnostic.py` |
+| Feature audit | `src/v4_dynamic_feature_audit.py` |
+| LOWO diagnostic | `src/v6_compact_lowo_diagnostic.py` |
+| Test predictions | `data/processed/3w_v6_final_test_predictions.csv` |
+| Test metrics | `data/processed/3w_v6_final_test_metrics.csv` |
+| V2 comparison | `data/processed/3w_v6_vs_v2_test_comparison.csv` |
 
-The public submission snapshot ships the trained V6 Compact model, inference code, tests,
-and selected development/evaluation scripts. To keep the repository lightweight and clean,
-the raw Petrobras 3W dataset and several intermediate processed feature tables and historical
-experiment outputs are not included.
-
-As a result, the public snapshot supports **inference and validation of the shipped model**,
-but it should not be interpreted as a one-command, end-to-end retraining package. Full
-retraining requires the original 3W source data and the intermediate preprocessing artefacts
-used during model development.
-
-The performance metrics in this model card document the final recorded development and
-held-out test evaluation. Random seed: 42 was fixed throughout the documented scripts.
+Random seed: 42 (fixed throughout all scripts). Python + scikit-learn versions
+recorded in project environment.
 
 ---
 
-*Generated for the IBM SkillsBuild hackathon MVP using the Petrobras 3W open dataset — December 2026.*
+*Generated for the Petrobras 3W hackathon MVP — December 2026.*

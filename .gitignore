@@ -94,7 +94,3 @@ coverage.xml
 # Runtime incident database (generated at runtime — not a project deliverable)
 # -----------------------------------------------------------------------------
 data/incidents/*.db
-# Frontend dependencies
-node_modules/
-frontend/node_modules/
-

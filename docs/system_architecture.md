@@ -1,6 +1,6 @@
 # System Architecture
 
-**AI-Powered Predictive Maintenance & OT Incident Analyst Agent**  
+**AI-Powered Predictive Maintenance & OT Incident Analyst Agent**
 Energy & Safety — Hackathon MVP
 
 ---
@@ -84,7 +84,7 @@ flowchart TD
     SUMM -->|structured result| API
     WXO_AGENT -->|reply + thread_id| ORCHSVC
 
-    HITL{{"◈  Human Operator Review  ◈\nautonomous_action_allowed = False"}}
+    HITL{{"◈  Human Operator Review  ◈\nautononomous_action_allowed = False"}}
     DASH --> HITL
     CHAT --> HITL
 ```
@@ -187,7 +187,7 @@ prevent it from ever implying autonomous OT actions.
 
 ### Persistence — SQLite
 
-Database: `data/incidents/incidents.db`  
+Database: `data/incidents/incidents.db`
 Table: `incidents`
 
 Fields stored per incident: incident ID, timestamp, well ID, sensor window statistics,
@@ -275,7 +275,7 @@ No external live sensor feeds, OT systems, or databases are connected.
 | Evidence traceability | Every result contains tagged `[ML]` and `[CONTEXT]` evidence |
 | RAG source attribution | `source_id`, title, section, score per retrieval result |
 | Corpus disclaimer | Always present — clearly labels guidance as prototype only |
-| Audit history | SQLite-backed persistent audit trail with review acknowledgement updates |
+| Audit history | SQLite incident log — immutable once written |
 | Acknowledgement audit | Reviewer name + timestamp persisted |
 | SOP refusal | Safe refusal for site procedure queries |
 | Credential security | API key stays server-side; no key in frontend or logs |

@@ -1,6 +1,6 @@
 # API server dependencies
 # Install: pip install -r api-requirements.txt
-# Python 3.12 (matches development environment)
+# Python 3.10 (matches development environment)
 #
 # Note: numpy, scikit-learn, joblib, etc. are in the root requirements.txt.
 # This file adds only the web-layer packages not already in requirements.txt.
@@ -9,12 +9,12 @@ fastapi>=0.111,<1
 uvicorn[standard]>=0.29,<1
 pydantic>=2.0,<3
 
-# Orchestrate SDK — chat integration
+# Orchestrate SDK — chat integration (Phase 2C)
 # Pinned to match the validated ADK CLI version in venv/.
 # Only the clients sub-package is needed; the full ADK CLI (ibm-watsonx-orchestrate)
 # is not required for the backend.
 ibm-watsonx-orchestrate-clients==2.20.0
 
 # Environment variable loading for server-side credentials (WATSONX_ORCHESTRATE_API_KEY etc.)
-# Pinned to the version validated for this project.
+# Pinned to the version already present in .venv.
 python-dotenv==1.2.4

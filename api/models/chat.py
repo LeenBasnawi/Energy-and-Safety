@@ -1,6 +1,5 @@
 """
 chat.py
-=======
 Pydantic request/response models for POST /api/chat.
 
 Security note

@@ -1,6 +1,5 @@
 """
 chat.py
-=======
 FastAPI router for POST /api/chat.
 
 Route

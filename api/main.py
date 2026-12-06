@@ -1,6 +1,5 @@
 """
 main.py
-=======
 FastAPI application entry point for the Energy & Safety incident-analysis API.
 
 STARTUP REQUIREMENT

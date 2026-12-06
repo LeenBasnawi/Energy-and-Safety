@@ -1,0 +1,6 @@
+baseline,split,well_id,n_normal,n_fi,accuracy,bal_acc,roc_auc,fi_prec,fi_rec,fi_f1,TN,FP,FN,TP
+V1c,TEST (global),ALL,2455,1122,0.3137,0.5,0.6069,0.3137,1.0,0.4775,0,2455,0,1122
+V1c,TEST (per-well),WELL-00003,754,0,0.0,n/a,n/a,n/a,n/a,n/a,0,754,0,0
+V1c,TEST (per-well),WELL-00004,132,473,0.7818,0.5,0.2885,0.7818,1.0,0.8776,0,132,0,473
+V1c,TEST (per-well),WELL-00005,1569,418,0.2104,0.5,0.63,0.2104,1.0,0.3476,0,1569,0,418
+V1c,TEST (per-well),WELL-00014,0,231,1.0,n/a,n/a,n/a,n/a,n/a,0,0,0,231

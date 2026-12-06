@@ -1,4 +1,4 @@
-# Python 3.12 (development environment)
+# Python 3.10 (development environment)
 # scikit-learn is pinned to match the saved V6 model artefact (models/3w_v6_compact_final.joblib).
 # Upgrading scikit-learn may make the .joblib artefact unloadable.
 

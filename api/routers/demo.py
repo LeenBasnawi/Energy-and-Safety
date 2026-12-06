@@ -1,6 +1,5 @@
 """
 demo.py
-=======
 FastAPI router for the Phase 1G demo scenario endpoint.
 
 Route

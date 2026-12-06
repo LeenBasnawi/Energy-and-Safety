@@ -1,6 +1,6 @@
 # Incident Agent Workflow
 
-**Module:** `src/agent/incident_agent.py`  
+**Module:** `src/agent/incident_agent.py`
 **Status:** MVP prototype — decision support only. NOT validated for production safety deployment.
 
 ---
@@ -15,7 +15,7 @@
 > - change operating parameters
 > - issue commands to any industrial control system
 >
-> `autonomous_action_allowed` is **always `False`** in every output.  
+> `autonomous_action_allowed` is **always `False`** in every output.
 > All consequential safety decisions require human approval.
 
 ---
@@ -102,7 +102,7 @@ payload = {
 }
 ```
 
-`p_tpt_samples` must contain at least 60 finite, non-NaN float values.  
+`p_tpt_samples` must contain at least 60 finite, non-NaN float values.
 Ideally 600 samples (10 minutes at 1 Hz). No silent imputation.
 
 ### Output
@@ -210,15 +210,15 @@ Actions are purely recommendations for human operators. They are tailored to ris
 ```python
 {
     "model_prediction": "NORMAL",
-    "risk_probability": 0.091044,
+    "risk_probability": 0.000012,
     "risk_level": "LOW",
     "incident_status": "NORMAL",
     "summary": "The V6 Compact model assessed conditions as Normal for well WELL-00001 "
-               "with a risk probability of 0.0910 (below the classification threshold of 0.5). "
+               "with a risk probability of 0.0000 (below the classification threshold of 0.5). "
                "Risk level: LOW. No additional operational context was provided. "
                "No immediate human review is required. Continue standard monitoring.",
     "evidence": [
-        "[ML] V6 Compact model prediction: NORMAL (risk probability = 0.0910, threshold = 0.50)",
+        "[ML] V6 Compact model prediction: NORMAL (risk probability = 0.0000, threshold = 0.50)",
         "[CONTEXT] Well identifier: WELL-00001",
         "[CONTEXT] Recent alarm: none reported",
         "[CONTEXT] Maintenance context: not provided",
@@ -253,11 +253,11 @@ Actions are purely recommendations for human operators. They are tailored to ris
 ```python
 {
     "model_prediction": "FLOW_INSTABILITY",
-    "risk_probability": 1.000000,
+    "risk_probability": 0.912,
     "risk_level": "HIGH",
     "incident_status": "POTENTIAL_FLOW_INSTABILITY",
     "summary": "The V6 Compact model detected a Flow Instability signal for well WELL-00001 "
-               "with a risk probability of 1.0000 (threshold = 0.5). "
+               "with a risk probability of 0.9120 (threshold = 0.5). "
                "Risk level: HIGH. Additional context provided: a recent alarm "
                "('critical flow instability alarm triggered', relevant to flow instability); "
                "maintenance context ('ESP replaced 3 days ago'); "
@@ -265,7 +265,7 @@ Actions are purely recommendations for human operators. They are tailored to ris
                "Human review is recommended. This output is an AI risk signal — all "
                "consequential decisions must be made by a qualified human operator or safety engineer.",
     "evidence": [
-        "[ML] V6 Compact model prediction: FLOW_INSTABILITY (risk probability = 1.0000, threshold = 0.50)",
+        "[ML] V6 Compact model prediction: FLOW_INSTABILITY (risk probability = 0.9120, threshold = 0.50)",
         "[CONTEXT] Well identifier: WELL-00001",
         "[CONTEXT] Recent alarm reported: \"critical flow instability alarm triggered\" (relevant to flow instability)",
         "[CONTEXT] Maintenance context: \"ESP replaced 3 days ago\"",
@@ -326,21 +326,16 @@ Neither exception is silently swallowed. The caller is responsible for handling 
 
 ## Extension Points
 
-The current MVP already includes the React dashboard, FastAPI API, IBM watsonx Orchestrate
-integration, SQLite incident history, human-review acknowledgement, export, and project-grounded
-RAG. The remaining deliberate extension seams are:
+The following are deliberate extension seams for the next development phase:
 
 | Extension | Location |
 |-----------|----------|
 | Richer NLP alarm classification | `_alarm_is_relevant()` |
-| Multi-window / trend-based inference | Pre-process before calling `analyse()` |
-| Additional validated event classes or sensors | Model / feature pipeline + inference contract |
-| Approved facility SOP integration | Trusted, validated knowledge source with governance controls |
-| Live historian / OT data connection | Separate read-only integration layer with site authorisation |
-| Notification / workflow integration | Downstream of persisted incident results |
-
-Any extension that affects operational decisions must preserve the existing human-in-the-loop
-safety contract and must not introduce autonomous OT control.
+| LLM-generated summary | Replace `_build_summary()` |
+| watsonx Orchestrate integration | Wrap `analyse()` as a tool |
+| Notification dispatch | After `analyse()` returns |
+| Multi-window trend analysis | Pre-process before calling `analyse()` |
+| UI / dashboard rendering | Consume the output dict |
 
 ---
 

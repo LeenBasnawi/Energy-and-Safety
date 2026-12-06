@@ -20,7 +20,7 @@ WELL-00014 has **0 NORMAL windows and 231 FLOW_INSTABILITY windows**. Because th
 
 Corrected confusion matrix:
 | TN | FP | FN | TP |
-|----|----|----|----|  
+|----|----|----|----|
 | 0 | 0 | 7 | 224 |
 
 The previous per-well table incorrectly showed TN=0, FP=0, FN=7, TP=224. The corrected values are TN=0, FP=0, FN=7, TP=224. (The global confusion matrix is unaffected because WELL-00014 contributes only FI windows.)
