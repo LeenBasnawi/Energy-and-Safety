@@ -23,6 +23,10 @@ from fastapi import APIRouter, HTTPException
 from src.agent.incident_agent import AgentInputError, analyse
 from src.inference.v6_inference import InferenceInputError
 
+import logging
+
+from pydantic import ValidationError
+from api.services.diagnostic_context import build_diagnostic_context
 from api.models.request import AnalyseRequest
 from api.models.response import AnalyseResponse
 from api.services.incident_store import IncidentStoreError, save as store_save
@@ -33,6 +37,7 @@ router = APIRouter()
 @router.post(
     "/analyse",
     response_model=AnalyseResponse,
+    response_model_exclude_unset=True,
     summary="Analyse a P-TPT sensor window for Flow Instability risk",
     description=(
         "Accepts a 10-minute P-TPT sensor window and optional operational context. "
@@ -51,6 +56,14 @@ def post_analyse(request: AnalyseRequest) -> AnalyseResponse:
         "operator_note":       request.operator_note,
     }
 
+    if request.diagnostic_scenario_id:
+        try:
+            context = build_diagnostic_context(request)
+            if context is not None:
+                payload["diagnostic_context"] = context
+        except Exception:
+            logging.getLogger(__name__).exception("Could not prepare optional demo context")
+
     try:
         result = analyse(payload)
     except (AgentInputError, InferenceInputError) as exc:
@@ -65,7 +78,13 @@ def post_analyse(request: AnalyseRequest) -> AnalyseResponse:
             ),
         ) from exc
 
-    response = AnalyseResponse(**result)
+    try:
+        response = AnalyseResponse(**result)
+    except ValidationError as exc:
+        if not all(err["loc"][:1] == ("diagnostic_evidence",) for err in exc.errors()):
+            raise
+        logging.getLogger(__name__).error("Rejected invalid diagnostic evidence")
+        response = AnalyseResponse(**{k: v for k, v in result.items() if k != "diagnostic_evidence"})
 
     try:
         store_save(request, response)

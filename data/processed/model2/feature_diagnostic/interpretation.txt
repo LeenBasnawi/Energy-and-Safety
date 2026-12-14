@@ -1,0 +1,18 @@
+﻿Interpretation of this REAL cohort
+LEVEL_ONLY leads pooled macro F1 in both schemes and reduces LOWO transient false positives
+from 1435 to 644. But mean LOWO well error rises from 44.94% to 57.39%, with 14/23
+wells above 50% error. It misses every transient on 40 and 41. On 42 it predicts
+transient for all 209 windows. The improvement does not transfer reliably across wells.
+On 02 normal-to-flow errors fall from 5896 to 17, yet 06 worsens to 2759.
+On 01 transient false positives fall from 945 to zero while 37 retains all 107.
+NO_VALID_RATIO reduces 02 normal-to-flow errors to 66 but creates 1263 false
+transients on 41. DYNAMIC_ONLY recovers every transient on 40 and 41 with 27 and
+280 normal false positives there, and 4784 total transient false positives overall.
+Normal-only well eta squared is 0.989 to 1.000 for coverage ratios. Mean features
+have between/within IQR ratios of 8 to 215. Both carry well-associated information.
+Median imputation can preserve availability patterns even without explicit ratios.
+The previously strong T-JUS-CKP first difference SD, range, IQR and SD increase
+in four transient wells and decrease in two. P-PDG mean increases in two, decreases
+in three and ties in one. Event separation is inconsistent, not proven absent.
+No stable winner. Investigate sensor availability and operating-level effects before
+changing model family. These exploratory comparisons do not establish causation.

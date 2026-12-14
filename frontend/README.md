@@ -1,52 +1,14 @@
-# Energy & Safety Frontend
+# Energy & Safety dashboard
 
-React + TypeScript + Vite frontend for the **AI-Powered Predictive Maintenance & OT Incident Analyst Agent**.
+From this directory run `npm install` once, then `npm run dev`. Open
+http://localhost:5173 with FastAPI running on port 8001. Run `npm run build`
+for the TypeScript check and Vite production build.
 
-The frontend provides:
+[Local setup and demo walkthrough](../README.md#run-locally) covers the two
+terminals, demo fixtures and optional chat credentials. Keep credentials on
+the backend. A single analysis request returns the Predictive Assessment and,
+for verified demos, separate Sensor Diagnostic Evidence. Manual analysis
+keeps the original display. Diagnostics are live only.
 
-- Sensor-data analysis form
-- Risk result display
-- LOW / MEDIUM / HIGH risk indicators
-- Incident history
-- Human-review acknowledgement
-- JSON / Markdown incident export
-- Demo scenarios
-- Conversational AI Incident Analyst interface connected to the FastAPI backend
-
-## Development
-
-Install dependencies:
-
-```bash
-npm install
-```
-
-Start the development server:
-
-```bash
-npm run dev
-```
-
-The frontend runs at:
-
-```text
-http://localhost:5173
-```
-
-The Vite development proxy forwards `/api/*` requests to:
-
-```text
-http://localhost:8001
-```
-
-The FastAPI backend must be running separately.
-
-## Production Build
-
-Validate the production build with:
-
-```bash
-npm run build
-```
-
-The final hackathon submission was validated successfully with no TypeScript build errors.
+Decision support only. `autonomous_action_allowed = False`.
+Consequential actions require authorized human review.

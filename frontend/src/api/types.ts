@@ -7,12 +7,13 @@
  *   api/models/request.py  — AnalyseRequest
  *   api/models/response.py — AnalyseResponse
  *   api/models/incident.py — IncidentRecord, IncidentListResponse
- *   api/routes/chat.py     — ChatRequest, ChatResponse
+ *   api/models/chat.py     — ChatRequest, ChatResponse
  *
  * Do not add frontend-only fields here.
  */
 
 export interface AnalyseRequest {
+  diagnostic_scenario_id?: string
   p_tpt_samples: number[]
   well_id?: string | null
   recent_alarm?: string | null
@@ -20,7 +21,52 @@ export interface AnalyseRequest {
   operator_note?: string | null
 }
 
+export type EvidenceLevel = 'sufficient' | 'limited' | 'insufficient' | 'unavailable'
+export type QualityState = 'varying' | 'constant' | 'unavailable'
+
+export interface HistoricalComparison {
+  historical_available: boolean
+  historical_median: number | null
+  mean_delta_from_history: number | null
+}
+
+export interface SensorDiagnostic extends HistoricalComparison {
+  available: boolean
+  valid_ratio: number
+  quality_state: QualityState
+  current_summary: Record<
+    'mean' | 'std' | 'range' | 'iqr' | 'slope' | 'first_diff_mean' | 'first_diff_std',
+    number | null
+  >
+}
+
+interface Interval {
+  start: string
+  end_exclusive: string
+}
+
+export interface DiagnosticProvenance {
+  input_id: string
+  window: Interval
+  history: Interval | null
+  sensors_evaluated: string[]
+}
+
+export interface DiagnosticEvidence {
+  model2_type: 'diagnostic_evidence'
+  predictive_classification: false
+  autonomous_action_allowed: false
+  evidence_level: EvidenceLevel
+  evidence_reasons: string[]
+  cross_sensor_consistency: 'consistent' | 'mixed' | 'insufficient_evidence'
+  compared_directions: Record<string, 'up' | 'down'>
+  sensor_diagnostics: Record<string, SensorDiagnostic>
+  limitations: string[]
+  provenance: DiagnosticProvenance | null
+}
+
 export interface AnalyseResponse {
+  diagnostic_evidence?: DiagnosticEvidence | null
   model_prediction: string
   risk_probability: number
   risk_level: 'LOW' | 'MEDIUM' | 'HIGH'
@@ -49,7 +95,7 @@ export interface IncidentRecord {
   reviewed_at: string | null
 }
 
-/** Mirror of api/models/response.py IncidentListResponse */
+/** Mirror of api/models/incident.py IncidentListResponse */
 export interface IncidentListResponse {
   incidents: IncidentRecord[]
   total: number

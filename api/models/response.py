@@ -15,10 +15,63 @@ from __future__ import annotations
 
 from typing import List, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
+
+
+class DiagnosticModel(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+
+class SensorSummary(DiagnosticModel):
+    mean: FiniteFloat | None
+    std: FiniteFloat | None
+    range: FiniteFloat | None
+    iqr: FiniteFloat | None
+    slope: FiniteFloat | None
+    first_diff_mean: FiniteFloat | None
+    first_diff_std: FiniteFloat | None
+
+
+class SensorDiagnostic(DiagnosticModel):
+    available: bool
+    valid_ratio: FiniteFloat = Field(ge=0, le=1)
+    quality_state: Literal["varying", "constant", "unavailable"]
+    current_summary: SensorSummary
+    historical_available: bool
+    historical_median: FiniteFloat | None
+    mean_delta_from_history: FiniteFloat | None
+
+
+class Interval(DiagnosticModel):
+    start: str
+    end_exclusive: str
+
+
+Sensor = Literal["P-TPT", "P-PDG", "T-TPT", "P-MON-CKP", "T-JUS-CKP"]
+
+
+class DiagnosticProvenance(DiagnosticModel):
+    input_id: str
+    window: Interval
+    history: Interval | None
+    sensors_evaluated: list[Sensor]
+
+
+class DiagnosticEvidence(DiagnosticModel):
+    model2_type: Literal["diagnostic_evidence"]
+    predictive_classification: Literal[False]
+    autonomous_action_allowed: Literal[False]
+    evidence_level: Literal["sufficient", "limited", "insufficient", "unavailable"]
+    evidence_reasons: list[str]
+    cross_sensor_consistency: Literal["consistent", "mixed", "insufficient_evidence"]
+    compared_directions: dict[Sensor, Literal["up", "down"]]
+    sensor_diagnostics: dict[Sensor, SensorDiagnostic]
+    limitations: list[str]
+    provenance: DiagnosticProvenance | None
 
 
 class AnalyseResponse(BaseModel):
+    diagnostic_evidence: DiagnosticEvidence | None = None
     model_prediction: str = Field(
         ...,
         description="V6 Compact model classification: 'NORMAL' or 'FLOW_INSTABILITY'.",

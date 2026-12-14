@@ -1,13 +1,13 @@
 # watsonx Orchestrate Integration
 
-**AI-Powered Predictive Maintenance & OT Incident Analyst Agent**
+**AI-Powered Predictive Maintenance & OT Incident Analyst Agent**\
 Energy & Safety — Hackathon MVP — Integration Architecture
 
 ---
 
 ## 1. Single-Agent Architecture
 
-The system uses a single native agent (`energy_safety_incident_agent`) with two tools.
+The chat path uses a single native agent (`energy_safety_incident_agent`) with two tools.
 Both tools are `READ_ONLY` and produce decision-support outputs only.
 
 | Item | Value |
@@ -21,6 +21,12 @@ Both tools are `READ_ONLY` and produce decision-support outputs only.
 | Tool 2 | `retrieve_project_guidance` |
 | Tool permission | `READ_ONLY` (both tools) |
 | `autonomous_action_allowed` | Always `False` — hard-coded, never overridden |
+
+Dashboard analysis calls the local Incident Analyst Agent directly through
+`POST /api/analyse`. Its optional Model 2 Sensor Diagnostic Evidence is
+specific to that live response. The packaged chat tool retains its original
+V6 contract. Both paths require human review for consequential actions and
+enforce `autonomous_action_allowed = False`.
 
 ### Deployment layout
 
@@ -45,7 +51,7 @@ orchestrate_tool/
 
 ## 2. Tool: `analyse_incident`
 
-**Module:** `orchestrate_tool/analyse_incident.py`
+**Module:** `orchestrate_tool/analyse_incident.py`\
 **Permission:** `READ_ONLY`
 
 Wraps `src/agent/incident_agent.analyse()` as an Orchestrate Python tool.
@@ -92,7 +98,7 @@ human-only recommended actions.
 
 ## 3. Tool: `retrieve_project_guidance`
 
-**Module:** `orchestrate_tool/retrieve_project_guidance.py`
+**Module:** `orchestrate_tool/retrieve_project_guidance.py`\
 **Permission:** `READ_ONLY`
 
 Wraps the local TF-IDF knowledge retrieval engine as an Orchestrate Python tool.
@@ -198,8 +204,8 @@ Authentication is handled entirely server-side by `api/services/orchestrate_chat
 |---|---|
 | `WATSONX_ORCHESTRATE_API_KEY` | Server-side environment variable — never exposed to frontend |
 | `WXO_URL` | Server-side environment variable |
-| Credential loading | `python-dotenv` loads `.env` on startup (`.env` is gitignored) |
-| Authenticator | Live SDK authenticator built from API key at startup |
+| Credential loading | `python-dotenv` loads `.env` when chat first initializes (`.env` is gitignored) |
+| Authenticator | Live SDK authenticator built on first chat initialization |
 | Token refresh | `authenticator.token_manager.get_token()` is called per request; tokens refresh automatically before expiry |
 | Static token caching | Not used — no CLI token snapshot is read from `~/.cache/orchestrate` |
 | IAM / MCSP detection | Authenticator type (IAMAuthenticator / MCSPAuthenticator / MCSPV2Authenticator) is auto-detected from `WXO_URL` |
@@ -289,7 +295,8 @@ The agent does not substitute model or risk guidance as though it were a site SO
 
 ## 9. End-to-End Validation Scenarios
 
-Three structured scenarios were validated against the deployed tool and agent:
+These historical checks used the deployed tool and agent. The inputs and
+probabilities can differ from the [dashboard fixtures](../README.md#demo-walkthrough).
 
 ### Scenario 1 — LOW risk (normal operating conditions)
 
@@ -317,8 +324,8 @@ Agent reported stable conditions and standard monitoring recommendation. No esca
 | `human_review_required` | `true` |
 | `autonomous_action_allowed` | `false` |
 
-Model signal was sub-threshold (NORMAL), but the corroborating alarm keyword and operator
-note escalated risk to MEDIUM. Agent correctly triggered human review and cross-check recommendations.
+The relevant alarm raised risk to MEDIUM while the prediction remained NORMAL.
+The operator note supplied context. Agent correctly triggered human review and cross-check recommendations.
 
 ### Scenario 3 — HIGH risk (strong flow instability signal)
 

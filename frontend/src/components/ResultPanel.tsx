@@ -3,10 +3,8 @@
  * ===============
  * Displays the full response from POST /api/analyse.
  *
- * All 10 backend response fields are rendered explicitly.
- * No field is omitted, hidden, or used to make new classification
- * decisions in the frontend — the backend's risk_level and
- * incident_status are displayed exactly as returned.
+ * Shows the ten assessment fields and summarizes optional sensor diagnostics
+ * separately. The frontend preserves the risk and incident status from the API.
  *
  * Safety notes
  * ------------
@@ -17,6 +15,7 @@
  * - No shutdown, isolation, evacuation, or setpoint controls.
  */
 
+import { DiagnosticEvidencePanel } from './DiagnosticEvidencePanel'
 import type { AnalyseResponse } from '../api/types'
 import { HumanReviewBanner } from './HumanReviewBanner'
 import { RiskBadge } from './RiskBadge'
@@ -151,7 +150,9 @@ export function ResultPanel({ result }: ResultPanelProps) {
 
       {/* ── 3. Model prediction + risk probability ── */}
       <div style={sectionStyle}>
-        <div style={sectionHeadingStyle}>Model prediction</div>
+        <div style={sectionHeadingStyle}>
+          {result.diagnostic_evidence ? 'Model 1 \u2014 Predictive Assessment' : 'Model prediction'}
+        </div>
         <div style={valueStyle}>
           <strong>{result.model_prediction}</strong>
           {' '}
@@ -192,6 +193,13 @@ export function ResultPanel({ result }: ResultPanelProps) {
       </div>
 
       <hr style={dividerStyle} />
+
+      {result.diagnostic_evidence && (
+        <>
+          <DiagnosticEvidencePanel evidence={result.diagnostic_evidence} />
+          <hr style={dividerStyle} />
+        </>
+      )}
 
       {/* ── 6. Recommended actions (read-only ordered list) ── */}
       <div style={sectionStyle}>

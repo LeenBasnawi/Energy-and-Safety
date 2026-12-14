@@ -8,7 +8,7 @@ Must be started from the repository root so that the absolute import
   from src.agent.incident_agent import analyse
 resolves correctly. Use:
 
-  uvicorn api.main:app --reload
+  venv/Scripts/uvicorn.exe api.main:app --host 127.0.0.1 --port 8001
 
 SAFETY NOTE
 -----------
@@ -40,7 +40,7 @@ app = FastAPI(
 )
 
 # ---------------------------------------------------------------------------
-# CORS — allow the Vite development frontend (future Phase 2)
+# CORS — allow the Vite development frontend
 # ---------------------------------------------------------------------------
 app.add_middleware(
     CORSMiddleware,

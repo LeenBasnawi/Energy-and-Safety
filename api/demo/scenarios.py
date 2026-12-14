@@ -38,6 +38,7 @@ from api.models.request import AnalyseRequest
 #           risk_level=LOW, incident_status=NORMAL,
 #           human_review_required=False.
 _NORMAL_PAYLOAD = AnalyseRequest(
+    diagnostic_scenario_id="normal",
     p_tpt_samples=[100.0] * 600,
 )
 
@@ -52,6 +53,7 @@ _MEDIUM_SAMPLES: list[float] = (
     np.random.default_rng(2024).normal(10000, 126, 600).tolist()
 )
 _REVIEW_REQUIRED_PAYLOAD = AnalyseRequest(
+    diagnostic_scenario_id="review_required",
     p_tpt_samples=_MEDIUM_SAMPLES,
     recent_alarm="pressure fluctuation warning",
 )
@@ -68,10 +70,14 @@ _HIGH_SAMPLES: list[float] = (
     np.random.default_rng(0).normal(1e7, 800000, 600).tolist()
 )
 _HIGH_RISK_PAYLOAD = AnalyseRequest(
+    diagnostic_scenario_id="high_risk_stress_test",
     p_tpt_samples=_HIGH_SAMPLES,
 )
 
 # ---------------------------------------------------------------------------
+# Illustrative 1 Hz demo clock only. No field acquisition time is implied.
+DEMO_WINDOW_START = "2000-01-01T00:00:00Z"
+
 # Registry — maps URL-safe scenario ID → AnalyseRequest payload
 # ---------------------------------------------------------------------------
 SCENARIOS: dict[str, AnalyseRequest] = {

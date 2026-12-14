@@ -1,6 +1,6 @@
 # Incident Agent Workflow
 
-**Module:** `src/agent/incident_agent.py`
+**Module:** `src/agent/incident_agent.py`\
 **Status:** MVP prototype — decision support only. NOT validated for production safety deployment.
 
 ---
@@ -15,82 +15,26 @@
 > - change operating parameters
 > - issue commands to any industrial control system
 >
-> `autonomous_action_allowed` is **always `False`** in every output.
+> `autonomous_action_allowed` is **always `False`** in every output.\
 > All consequential safety decisions require human approval.
 
 ---
 
 ## Workflow Overview
 
-```
-┌─────────────────────────────────────┐
-│  Input payload                      │
-│  p_tpt_samples  (required)          │
-│  well_id        (optional)          │
-│  recent_alarm   (optional)          │
-│  maintenance_context (optional)     │
-│  operator_note  (optional)          │
-└───────────────┬─────────────────────┘
-                │
-                ▼
-┌─────────────────────────────────────┐
-│  1. Payload validation              │
-│     AgentInputError if malformed    │
-└───────────────┬─────────────────────┘
-                │
-                ▼
-┌─────────────────────────────────────┐
-│  2. V6 Inference                    │
-│  src.inference.v6_inference.predict │
-│  → model_prediction                 │
-│  → risk_probability                 │
-│  InferenceInputError if bad data    │
-└───────────────┬─────────────────────┘
-                │
-                ▼
-┌─────────────────────────────────────┐
-│  3. Contextual assessment           │
-│  Alarm relevance check              │
-│  (keyword-based, non-authoritative) │
-└───────────────┬─────────────────────┘
-                │
-                ▼
-┌─────────────────────────────────────┐
-│  4. Risk classification             │
-│  LOW / MEDIUM / HIGH                │
-│  incident_status                    │
-└───────────────┬─────────────────────┘
-                │
-                ▼
-┌─────────────────────────────────────┐
-│  5. Evidence assembly               │
-│  [ML] items  +  [CONTEXT] items     │
-└───────────────┬─────────────────────┘
-                │
-                ▼
-┌─────────────────────────────────────┐
-│  6. Recommended actions             │
-│  Human-only recommendations         │
-│  No autonomous commands             │
-└───────────────┬─────────────────────┘
-                │
-                ▼
-┌─────────────────────────────────────┐
-│  7. Plain-language summary          │
-└───────────────┬─────────────────────┘
-                │
-                ▼
-┌─────────────────────────────────────┐
-│  Output dict                        │
-│  autonomous_action_allowed = False  │
-└─────────────────────────────────────┘
-```
-
----
+1. Validate the pressure samples and run Model 1 (V6 Compact).
+2. Determine risk and human review from the prediction, probability and
+   relevant alarm. Assemble the supporting evidence, recommendations and summary.
+3. When supplied, use [window context](#optional-window-evidence) to attach
+   Model 2 Sensor Diagnostic Evidence after the assessment is complete.
+4. Return the original assessment and any separate diagnostics with
+   `autonomous_action_allowed = False`.
 
 ## Input / Output Contract
 
-### Input
+### Python input
+
+The base fields below also support an optional Python `diagnostic_context` dictionary.
 
 ```python
 payload = {
@@ -102,10 +46,10 @@ payload = {
 }
 ```
 
-`p_tpt_samples` must contain at least 60 finite, non-NaN float values.
+`p_tpt_samples` must contain at least 60 finite, non-NaN float values.\
 Ideally 600 samples (10 minutes at 1 Hz). No silent imputation.
 
-### Output
+### Base output
 
 ```python
 result = {
@@ -134,7 +78,7 @@ result = {
 | FI prediction, prob ≥ 0.75 | HIGH | POTENTIAL_FLOW_INSTABILITY |
 | FI prediction + relevant alarm (any prob) | HIGH | POTENTIAL_FLOW_INSTABILITY |
 
-**Thresholds** (defined in `incident_agent.py`, easy to change):
+**Decision thresholds**
 - Classification boundary: `THRESHOLD = 0.50` (inherits from V6)
 - High-risk boundary: `HIGH_THRESHOLD = 0.75`
 
@@ -191,101 +135,20 @@ Actions are purely recommendations for human operators. They are tailored to ris
 
 ---
 
-## Example Outputs
+## Example outputs
 
-### Example 1 — NORMAL (LOW risk)
+These selected fields come from submitting unchanged `GET /api/demo/{scenario_id}`
+payloads to `POST /api/analyse`. The high-risk example is synthetic.
 
-**Input:**
-```python
-{
-    "p_tpt_samples": [10_000_000.0] * 600,  # flat signal
-    "well_id": "WELL-00001",
-    "recent_alarm": None,
-    "maintenance_context": None,
-    "operator_note": None,
-}
-```
+| Scenario ID | V6 prediction | Probability | Incident status | Review required | Evidence level |
+|---|---|---:|---|---|---|
+| `normal` | NORMAL | 0.091044 | NORMAL | No | Insufficient |
+| `review_required` | NORMAL | 0.462231 | REVIEW_REQUIRED | Yes | Limited |
+| `high_risk_stress_test` | FLOW_INSTABILITY | 1.000000 | POTENTIAL_FLOW_INSTABILITY | Yes | Limited |
 
-**Output (approximate):**
-```python
-{
-    "model_prediction": "NORMAL",
-    "risk_probability": 0.000012,
-    "risk_level": "LOW",
-    "incident_status": "NORMAL",
-    "summary": "The V6 Compact model assessed conditions as Normal for well WELL-00001 "
-               "with a risk probability of 0.0000 (below the classification threshold of 0.5). "
-               "Risk level: LOW. No additional operational context was provided. "
-               "No immediate human review is required. Continue standard monitoring.",
-    "evidence": [
-        "[ML] V6 Compact model prediction: NORMAL (risk probability = 0.0000, threshold = 0.50)",
-        "[CONTEXT] Well identifier: WELL-00001",
-        "[CONTEXT] Recent alarm: none reported",
-        "[CONTEXT] Maintenance context: not provided",
-        "[CONTEXT] Operator note: not provided",
-    ],
-    "recommended_actions": [
-        "Continue standard monitoring for WELL-00001. No immediate action required.",
-        "Review next 10-minute window to confirm stable operating conditions.",
-    ],
-    "human_review_required": False,
-    "autonomous_action_allowed": False,
-    "model_version": "V6 Compact",
-}
-```
-
----
-
-### Example 2 — FLOW_INSTABILITY (HIGH risk, with alarm)
-
-**Input:**
-```python
-{
-    "p_tpt_samples": noisy_600_samples,     # high fluctuation signal
-    "well_id": "WELL-00001",
-    "recent_alarm": "critical flow instability alarm triggered",
-    "maintenance_context": "ESP replaced 3 days ago",
-    "operator_note": "noticed abnormal pressure swings since 06:00",
-}
-```
-
-**Output (approximate):**
-```python
-{
-    "model_prediction": "FLOW_INSTABILITY",
-    "risk_probability": 0.912,
-    "risk_level": "HIGH",
-    "incident_status": "POTENTIAL_FLOW_INSTABILITY",
-    "summary": "The V6 Compact model detected a Flow Instability signal for well WELL-00001 "
-               "with a risk probability of 0.9120 (threshold = 0.5). "
-               "Risk level: HIGH. Additional context provided: a recent alarm "
-               "('critical flow instability alarm triggered', relevant to flow instability); "
-               "maintenance context ('ESP replaced 3 days ago'); "
-               "an operator note ('noticed abnormal pressure swings since 06:00'). "
-               "Human review is recommended. This output is an AI risk signal — all "
-               "consequential decisions must be made by a qualified human operator or safety engineer.",
-    "evidence": [
-        "[ML] V6 Compact model prediction: FLOW_INSTABILITY (risk probability = 0.9120, threshold = 0.50)",
-        "[CONTEXT] Well identifier: WELL-00001",
-        "[CONTEXT] Recent alarm reported: \"critical flow instability alarm triggered\" (relevant to flow instability)",
-        "[CONTEXT] Maintenance context: \"ESP replaced 3 days ago\"",
-        "[CONTEXT] Operator note: \"noticed abnormal pressure swings since 06:00\"",
-    ],
-    "recommended_actions": [
-        "[URGENT] Immediate human review required for WELL-00001. Do NOT rely solely on this AI signal for safety decisions.",
-        "Alert an authorised operator and/or safety engineer to assess current well conditions immediately.",
-        "Review P-TPT trend and all associated sensor readings in real time.",
-        "Recent alarm corroborates the model signal — investigate alarm root cause.",
-        "Document findings and follow site-specific emergency response procedures if conditions are confirmed by the operator.",
-        "Any intervention (choke adjustment, shutdown, isolation) requires authorisation from a qualified engineer — this system does not issue such commands.",
-    ],
-    "human_review_required": True,
-    "autonomous_action_allowed": False,
-    "model_version": "V6 Compact",
-}
-```
-
----
+In the second case, the pressure alarm raises the review priority. The
+prediction remains NORMAL. In all three, `autonomous_action_allowed = False`.
+Manual requests without demo metadata return the base fields only.
 
 ## Usage
 
@@ -324,20 +187,17 @@ Neither exception is silently swallowed. The caller is responsible for handling 
 
 ---
 
-## Extension Points
+## Dashboard and chat
 
-The following are deliberate extension seams for the next development phase:
+The React dashboard sends one `POST /api/analyse`. A verified
+`diagnostic_scenario_id` enables the [live diagnostic section](system_architecture.md#live-sensor-diagnostic-evidence).
+FastAPI resolves the demo reference before invoking the agent. Arbitrary
+manual readings have no assigned clock. SQLite and exports retain the original
+incident fields only.
 
-| Extension | Location |
-|-----------|----------|
-| Richer NLP alarm classification | `_alarm_is_relevant()` |
-| LLM-generated summary | Replace `_build_summary()` |
-| watsonx Orchestrate integration | Wrap `analyse()` as a tool |
-| Notification dispatch | After `analyse()` returns |
-| Multi-window trend analysis | Pre-process before calling `analyse()` |
-| UI / dashboard rendering | Consume the output dict |
-
----
+`POST /api/chat` uses [watsonx Orchestrate](watsonx_orchestrate_integration.md).
+Its packaged V6 tool and project guidance retrieval run independently of the
+dashboard assessment.
 
 ## Files
 
@@ -352,3 +212,37 @@ The following are deliberate extension seams for the next development phase:
 ---
 
 *MVP prototype — Petrobras 3W hackathon — December 2026.*
+
+## Optional window evidence
+
+The same Python agent completes the Model 1 NORMAL versus FLOW_INSTABILITY
+assessment first. It then calls Model 2 once if given diagnostic context.
+
+```python
+from src.agent.incident_agent import analyse
+
+result = analyse({
+    "p_tpt_samples": pressure_samples,
+    "well_id": well_id,
+    "diagnostic_context": {"frame": frame, "window_start": start, "input_id": source_id},
+})
+```
+
+Supply one source and well in a pandas DataFrame with a DatetimeIndex and
+one row per second for [start, start + 600 seconds). Use the same 600 ordered
+pressure readings as Model 1. Observed P-TPT values must match exactly.
+Where supplied, well IDs must agree. The caller remains responsible for source
+alignment when identifiers or readings are absent. Only the immediately preceding
+600 seconds can supply history. Missing history or sensors appear as limitations.
+
+The ten original fields remain unchanged. Only calls supplying diagnostic_context
+get an additional diagnostic_evidence object with the [Model 2 schema](model2_diagnostics.md).
+Malformed context or a diagnostic failure yields evidence_level unavailable,
+empty sensor diagnostics, null provenance and a limitation. Unexpected errors
+are logged. Model 1 validation errors still propagate. Requests without a verified demo reference
+retain their original response.
+
+Model 2 cannot override predictions, probabilities, risk or recommendations.
+Predictive Model 2 research remains suspended. No hydrate diagnosis is made.
+Both sections keep autonomous_action_allowed false. Consequential actions
+require authorized human review regardless of the review flag.

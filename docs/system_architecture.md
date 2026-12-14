@@ -1,6 +1,6 @@
 # System Architecture
 
-**AI-Powered Predictive Maintenance & OT Incident Analyst Agent**
+**AI-Powered Predictive Maintenance & OT Incident Analyst Agent**\
 Energy & Safety — Hackathon MVP
 
 ---
@@ -9,87 +9,34 @@ Energy & Safety — Hackathon MVP
 
 ```mermaid
 flowchart TD
-    OP([Authorised Operator]) --> DASH
-
-    subgraph Frontend["React Dashboard — http://localhost:5173"]
-        DASH[Analysis Form / Demo Scenarios]
-        CHAT[AI Incident Analyst Chat]
-        HIST[Incident History]
-        ACK[Human Review Acknowledgement]
-        EXP[JSON / Markdown Export]
+    OP[Human operator] --> UI[React dashboard]
+    UI -->|POST /api/analyse| API[FastAPI]
+    UI -->|GET /api/demo/:scenario_id| FIX[Deterministic demo inputs]
+    FIX -->|Populate form| UI
+    API -->|Samples and context| A
+    subgraph IA[Incident Analyst Agent]
+        A[Validate input] --> M1[Model 1 - V6 Compact]
+        M1 --> C[Predictive Assessment, alarm context and human review]
+        C -->|Completed assessment| R[Assemble response]
+        C -.->|Optional window context| M2[Model 2 - Sensor Diagnostic Evidence]
+        M2 -.->|Separate diagnostic section| R
     end
-
-    DASH -->|POST /api/analyse| API
-    CHAT -->|POST /api/chat| API
-    HIST -->|GET /api/incidents| API
-    ACK -->|POST /api/incidents/{id}/acknowledge-review| API
-    EXP -->|GET /api/incidents/{id}/export| API
-
-    subgraph Backend["FastAPI Backend — http://127.0.0.1:8001"]
-        API[FastAPI Routers]
-        STORE[(SQLite\ndata/incidents/incidents.db)]
-        ORCHSVC[orchestrate_chat service]
-    end
-
-    API -->|analyse_payload| AGENT
-    API -->|save incident| STORE
-    STORE -->|load history| API
-    API -->|send_message| ORCHSVC
-
-    subgraph ML["ML Inference — src/inference/v6_inference.py"]
-        SCALER[StandardScaler]
-        LR[LogisticRegression]
-        FEATURES["8 P-TPT Features\n(std, MAD, peak-to-peak,\nIQR, step stats)"]
-    end
-
-    subgraph AgentLogic["Incident Analysis — src/agent/incident_agent.py"]
-        AGENT[analyse payload]
-        RISKCLASS[Risk Classification\nLOW / MEDIUM / HIGH]
-        EVID[Evidence Assembly\n[ML] + [CONTEXT] tags]
-        RECACT[Recommended Actions\nHuman-only]
-        SUMM[Plain-language Summary]
-    end
-
-    AGENT --> ML
-    ML --> RISKCLASS
-    RISKCLASS --> EVID
-    EVID --> RECACT
-    RECACT --> SUMM
-
-    ORCHSVC -->|RunClient.create_run| WXO
-
-    subgraph Orchestrate["IBM watsonx Orchestrate"]
-        WXO_AGENT[energy_safety_incident_agent\nstyle: react_core]
-        TOOL1[analyse_incident\nREAD_ONLY tool]
-        TOOL2[retrieve_project_guidance\nREAD_ONLY tool]
-    end
-
-    WXO_AGENT --> TOOL1
-    WXO_AGENT --> TOOL2
-
-    TOOL1 -->|calls| AGENT
-
-    subgraph RAG["TF-IDF Knowledge Base — orchestrate_tool/knowledge_base.py"]
-        KB[KnowledgeBase singleton\nTF-IDF cosine similarity]
-        CORP1[model_limitations.md]
-        CORP2[risk_classification_guidance.md]
-        CORP3[sensor_data_requirements.md]
-    end
-
-    TOOL2 -->|retrieve| KB
-    KB --> CORP1
-    KB --> CORP2
-    KB --> CORP3
-
-    SUMM -->|structured result| API
-    WXO_AGENT -->|reply + thread_id| ORCHSVC
-
-    HITL{{"◈  Human Operator Review  ◈\nautononomous_action_allowed = False"}}
-    DASH --> HITL
-    CHAT --> HITL
+    R --> OUT[FastAPI response validation]
+    OUT -->|Incident fields only| DB[(SQLite)]
+    OUT -->|After incident save| PANEL[React ResultPanel]
+    PANEL --> OP
+    UI -->|POST /api/chat| CHAT[FastAPI chat service]
+    CHAT --> WX[watsonx Orchestrate native agent]
+    WX -->|Tool| TOOL[Packaged V6 incident analysis]
+    WX -->|Tool| RAG[TF-IDF project guidance]
+    TOOL --> WX
+    RAG --> WX
+    WX -->|Reply and thread via FastAPI| UI
 ```
 
----
+The dashboard invokes one local agent for analysis. A separate chat request
+can invoke packaged Orchestrate tools. Chat does not run during an analysis
+submission. All outputs support human review. There is no control-system path.
 
 ## Component Summary
 
@@ -99,7 +46,7 @@ flowchart TD
 |---|---|
 | Analysis Form | Accepts P-TPT samples and optional context; submits to `POST /api/analyse` |
 | Demo Scenarios | Loads deterministic Normal / MEDIUM / HIGH scenarios (one click) |
-| ResultPanel | Displays risk level, model prediction, evidence, recommended actions |
+| ResultPanel | Displays Predictive Assessment, optional Sensor Diagnostic Evidence, review and recommendations |
 | SensorChart | Recharts visualisation of the P-TPT sensor window |
 | AI Incident Analyst Chat | Multi-turn conversational interface via `POST /api/chat` |
 | Starter Prompts | Pre-defined questions to demonstrate chat capabilities |
@@ -112,11 +59,31 @@ Vite proxy: `/api → http://localhost:8001` (no CORS config required in browser
 
 ---
 
+### Live sensor diagnostic evidence
+
+Loading a demo supplies an optional `diagnostic_scenario_id`. Clicking Analyse
+sends it with the existing pressure samples in the same `POST /api/analyse`.
+The server checks the identifier and all 600 values against its fixture.
+Only verified demos receive a one-second grid starting at 2000-01-01T00:00:00Z.
+This clock is illustrative. No history or additional measurements are generated.
+Editing samples or the well ID clears the association in the form.
+
+The same Incident Analyst Agent completes Model 1 prediction first. Its optional
+Model 2 output appears as `diagnostic_evidence` in the live response. The results
+panel separates Sensor Diagnostic Evidence from Predictive Assessment. Limited
+or insufficient evidence describes measurement support only. It cannot change
+risk, prediction, review or actions. Manual requests retain the original response
+and display. Incident history and exports do not store the supplementary section.
+
+This is decision support only. Both sections enforce
+`autonomous_action_allowed = False`. Consequential actions require authorized
+human review.
+
 ### Backend — FastAPI
 
 | Endpoint | Description |
 |---|---|
-| `POST /api/analyse` | Runs V6 Compact inference; persists to SQLite; returns `AnalyseResponse` |
+| `POST /api/analyse` | Runs the Incident Analyst Agent and saves the incident. Optional diagnostics appear in the live response only. |
 | `POST /api/chat` | Forwards message to Orchestrate agent; returns reply + `thread_id` |
 | `GET /api/incidents` | Returns all incident records newest-first |
 | `GET /api/incidents/{id}/export` | Returns incident as JSON or Markdown attachment |
@@ -150,7 +117,12 @@ Applies contextual risk classification on top of the ML signal:
 5. Assemble tagged evidence (`[ML]` first, then `[CONTEXT]`)
 6. Produce human-only recommended actions appropriate to risk level
 7. Build plain-language summary
-8. Return result dict with `autonomous_action_allowed = False` (always)
+8. When the Python caller supplies [window context](incident_agent_workflow.md#optional-window-evidence),
+   the same agent attaches Model 2 sensor diagnostics after completing Model 1
+   classification. Evidence cannot change risk, confidence or review requirements.
+   Predictive Model 2 research remains suspended. Consequential actions require
+   authorized human review.
+9. Return result dict with `autonomous_action_allowed = False` (always)
 
 ---
 
@@ -165,8 +137,7 @@ Applies contextual risk classification on top of the ML signal:
 
 The agent uses a `react_core` reasoning loop to decide which tool to call based on the
 user message. It presents structured results for incident queries and source-attributed
-retrieval for knowledge questions. Absolute safety constraints in the agent instructions
-prevent it from ever implying autonomous OT actions.
+retrieval for knowledge questions. The instructions prohibit autonomous OT actions. Neither tool has a control interface.
 
 ---
 
@@ -187,7 +158,7 @@ prevent it from ever implying autonomous OT actions.
 
 ### Persistence — SQLite
 
-Database: `data/incidents/incidents.db`
+Database: `data/incidents/incidents.db`\
 Table: `incidents`
 
 Fields stored per incident: incident ID, timestamp, well ID, sensor window statistics,
@@ -228,7 +199,7 @@ signal, integrating alarm relevance and operator context.
 | Memory type | Implementation |
 |---|---|
 | Short-term / working memory | Orchestrate conversation thread (`thread_id`) |
-| Long-term operational memory | SQLite incident history (audit trail) |
+| Incident records (separate from chat) | SQLite incident history without Model 2 diagnostics |
 | Project knowledge | TF-IDF RAG over prototype corpus documents |
 
 The RAG corpus is **not** general knowledge — it is scoped to three prototype project
@@ -243,7 +214,8 @@ guidance documents. No facility-specific SOPs are stored.
 | FastAPI backend | HTTP REST | Structured analysis + persistence |
 | Vite dev proxy | HTTP forward `/api → :8001` | No external network |
 
-No external live sensor feeds, OT systems, or databases are connected.
+SQLite is local. Only the chat path needs the external Orchestrate service.
+There is no live sensor feed or control interface.
 
 ### Action / Output
 
@@ -251,6 +223,7 @@ No external live sensor feeds, OT systems, or databases are connected.
 |---|---|
 | Risk level (LOW / MEDIUM / HIGH) | Primary decision-support signal |
 | Model prediction + probability | Traceable ML evidence |
+| Sensor Diagnostic Evidence | Optional quality, history, limitations and provenance in live results |
 | Tagged evidence list | `[ML]` and `[CONTEXT]` items |
 | Recommended actions | Human-only — no autonomous commands |
 | Plain-language summary | Operator-readable explanation |
@@ -275,7 +248,7 @@ No external live sensor feeds, OT systems, or databases are connected.
 | Evidence traceability | Every result contains tagged `[ML]` and `[CONTEXT]` evidence |
 | RAG source attribution | `source_id`, title, section, score per retrieval result |
 | Corpus disclaimer | Always present — clearly labels guidance as prototype only |
-| Audit history | SQLite incident log — immutable once written |
+| Audit history | SQLite incident records with review acknowledgement metadata |
 | Acknowledgement audit | Reviewer name + timestamp persisted |
 | SOP refusal | Safe refusal for site procedure queries |
 | Credential security | API key stays server-side; no key in frontend or logs |
@@ -284,6 +257,6 @@ No external live sensor feeds, OT systems, or databases are connected.
 ---
 
 > **Prototype disclaimer:** This system was developed as a hackathon proof-of-concept on
-> the Petrobras open 3W dataset (8 physical wells, binary NORMAL vs FLOW_INSTABILITY scope
-> only). It has not been validated for production safety deployment and is not a certified
+> the Petrobras open 3W dataset. Model 1 used eight wells for binary classification.
+> Model 2 research is documented [separately](model2_diagnostics.md). It has not been validated for production safety deployment and is not a certified
 > safety instrument. `autonomous_action_allowed` is always `False`.

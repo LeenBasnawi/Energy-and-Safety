@@ -111,6 +111,7 @@ const hintStyle: React.CSSProperties = {
 // ---------------------------------------------------------------------------
 
 export function AnalysisForm({ loading, error, onSubmit, loadedScenario }: AnalysisFormProps) {
+  const [demoId, setDemoId] = useState<string | undefined>()
   const [rawSamples, setRawSamples] = useState<string>('')
   const [wellId, setWellId] = useState<string>('')
   const [recentAlarm, setRecentAlarm] = useState<string>('')
@@ -122,6 +123,7 @@ export function AnalysisForm({ loading, error, onSubmit, loadedScenario }: Analy
   // Does not auto-submit — the user must click Analyse.
   useEffect(() => {
     if (!loadedScenario) return
+    setDemoId(loadedScenario.diagnostic_scenario_id)
     setRawSamples(loadedScenario.p_tpt_samples.join(', '))
     setWellId(loadedScenario.well_id ?? '')
     setRecentAlarm(loadedScenario.recent_alarm ?? '')
@@ -147,6 +149,7 @@ export function AnalysisForm({ loading, error, onSubmit, loadedScenario }: Analy
     setParseError(null)
 
     const request: AnalyseRequest = {
+      ...(demoId && { diagnostic_scenario_id: demoId }),
       p_tpt_samples: samples,
       well_id: wellId.trim() || null,
       recent_alarm: recentAlarm.trim() || null,
@@ -171,6 +174,7 @@ export function AnalysisForm({ loading, error, onSubmit, loadedScenario }: Analy
           rows={6}
           value={rawSamples}
           onChange={(e) => {
+            setDemoId(undefined)
             setRawSamples(e.target.value)
             // Clear local parse error as soon as the user edits the field.
             if (parseError) setParseError(null)
@@ -195,7 +199,10 @@ export function AnalysisForm({ loading, error, onSubmit, loadedScenario }: Analy
           name="well_id"
           type="text"
           value={wellId}
-          onChange={(e) => setWellId(e.target.value)}
+          onChange={(e) => {
+            setDemoId(undefined)
+            setWellId(e.target.value)
+          }}
           placeholder="e.g. WELL-00003"
           style={inputStyle}
           disabled={loading}

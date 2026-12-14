@@ -3,18 +3,26 @@ request.py
 ==========
 Pydantic request model for POST /api/analyse.
 
-Field names and types mirror the analyse() payload contract exactly:
-  src.agent.incident_agent.analyse(payload) — see that module for the
-  authoritative contract.
+The router forwards the five assessment fields and resolves a verified
+optional demo reference into the Python agent context.
 """
 from __future__ import annotations
 
 from typing import List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class AnalyseRequest(BaseModel):
+    diagnostic_scenario_id: Optional[str] = Field(
+        None, description="Optional demo reference verified against the server fixture."
+    )
+
+    @field_validator("diagnostic_scenario_id", mode="before")
+    @classmethod
+    def ignore_malformed_reference(cls, value):
+        return value if isinstance(value, str) else None
+
     p_tpt_samples: List[float] = Field(
         ...,
         min_length=60,

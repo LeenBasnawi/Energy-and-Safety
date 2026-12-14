@@ -1,23 +1,20 @@
-# Model 2 Target Strategy
+﻿# Model 2 scope decision
 
-## Purpose
+Predictive Model 2 research is suspended. Model 1 remains the only predictive
+capability. Model 2 provides diagnostic evidence standalone or in the Incident
+Analyst Agent, with no event classification or hydrate diagnosis.
+Consequential actions require authorized human review.
+`autonomous_action_allowed = False` always.
 
-Model 2 is a multiclass industrial event classifier used as an additional ML capability by the existing Incident Analyst Agent.
+See [Model 2 diagnostics](model2_diagnostics.md) for the current API, safety
+boundary and REAL cross-well evaluation results. The
+[pairwise scope audit](../data/processed/model2/pairwise_scope_audit/summary.txt)
+supports scope option 4. Historical label research below is retained for provenance.
+No Model 2 training targets are active and raw 109 remains distinct from raw 9.
 
-It is not a second agent.
+The [original target proposal](https://github.com/LeenBasnawi/Energy-and-Safety/blob/84736da29e4e53dfbdb88b2e75bda49356e9b3e6/docs/model2_target_strategy.md) records the earlier candidate mapping and validation questions. The scope decision above supersedes it.
 
-The current provisional event scope is:
-
-- NORMAL
-- FLOW_INSTABILITY
-- SEVERE_SLUGGING
-- HYDRATE_IN_SERVICE_LINE
-
-The raw Petrobras 3W labels must remain unchanged for traceability.
-
----
-
-## Raw Label Meaning
+## Research history - raw label meaning
 
 | Raw Label | Meaning |
 |---|---|
@@ -43,7 +40,7 @@ In particular:
 
 ---
 
-## Current Evidence About Label 109
+## Historical evidence about label 109
 
 Official Petrobras 3W metadata defines Class 9 as a transient-enabled event.
 
@@ -85,93 +82,3 @@ All simulated files containing `109` eventually reach `9`.
 This differs materially from the real-data behavior and must be considered when designing the training dataset.
 
 ---
-
-## Current Target Decision
-
-The intended Model 2 event classes remain:
-
-- NORMAL
-- FLOW_INSTABILITY
-- SEVERE_SLUGGING
-- HYDRATE_IN_SERVICE_LINE
-
-However, label `109` will not yet be automatically mapped to `HYDRATE_IN_SERVICE_LINE`.
-
-The current strategy is:
-
-| Raw Label | Current Training Decision |
-|---|---|
-| 0 | Candidate target: NORMAL |
-| 3 | Candidate target: SEVERE_SLUGGING |
-| 4 | Candidate target: FLOW_INSTABILITY |
-| 9 | Candidate target: HYDRATE_IN_SERVICE_LINE |
-| 109 | Preserve separately until window-level analysis is completed |
-| NA | Exclude from direct target assignment |
-
----
-
-## Why 109 Is Not Yet Merged With 9
-
-Automatically mapping:
-
-`109 -> 9`
-
-could remove useful temporal information.
-
-Label `109` represents a transient stage associated with hydrate development, while label `9` represents the event state itself.
-
-Because the project is focused on predictive maintenance and incident analysis, the transient stage may contain useful early-warning information.
-
-A model that detects `109` behavior could potentially identify developing hydrate conditions before the fully developed event state.
-
-However, this must be demonstrated from the data rather than assumed.
-
----
-
-## Next Validation Required
-
-Before final target mapping, perform window-level analysis around:
-
-- `0 -> 109`
-- `109 -> 9`
-
-The analysis should determine:
-
-- whether `109` windows have a consistent sensor signature,
-- whether `109` is distinguishable from NORMAL,
-- whether `109` is distinguishable from full HYDRATE,
-- how mixed-label windows should be handled,
-- whether real and simulated `109` behavior differs materially,
-- whether including `109` inside HYDRATE improves or harms generalisation.
-
-Only after this analysis should the final Model 2 training target be fixed.
-
----
-
-## Safety and System Integration
-
-Model 2 output is decision-support evidence only.
-
-It must not directly trigger:
-
-- shutdown,
-- isolation,
-- setpoint changes,
-- evacuation,
-- PLC commands,
-- DCS commands,
-- SCADA commands,
-- SIS commands.
-
-The existing system safety contract remains:
-
-`autonomous_action_allowed = False`
-
-Model 2 predictions will later be combined by the Incident Analyst Agent with:
-
-- alarm context,
-- maintenance information,
-- operator observations,
-- approved knowledge sources.
-
-Any consequential action requires authorized human review.

@@ -1,0 +1,4 @@
+pair,negative,positive,wells,negative_windows,negative_wells,negative_largest,negative_largest_n,negative_largest_share,positive_windows,positive_wells,positive_largest,positive_largest_n,positive_largest_share,paired_count,paired_wells,paired_replication,lowo_possible
+0_vs_4,0,4,23,18245,23,WELL-00002,5896,0.3231570293231022,3778,7,WELL-00002,1232,0.3260984647961885,7,WELL-00001|WELL-00002|WELL-00004|WELL-00005|WELL-00007|WELL-00010|WELL-00014,True,True
+0_vs_109,0,109,23,18245,23,WELL-00002,5896,0.3231570293231022,313,6,WELL-00042,128,0.40894568690095845,6,WELL-00014|WELL-00016|WELL-00037|WELL-00040|WELL-00041|WELL-00042,True,True
+4_vs_109,4,109,12,3778,7,WELL-00002,1232,0.3260984647961885,313,6,WELL-00042,128,0.40894568690095845,1,WELL-00014,False,True

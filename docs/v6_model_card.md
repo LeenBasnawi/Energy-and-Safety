@@ -1,8 +1,12 @@
-# V6 Compact Model Card
+# Model 1 / V6 Compact model card
 
-**Model name:** V6 Compact
-**Task:** Binary classification — NORMAL vs FLOW_INSTABILITY
-**Dataset:** Petrobras 3W open dataset (Real wells, Class 0 and Class 4)
+V6 provides the Predictive Assessment. The [agent](incident_agent_workflow.md)
+adds context and optional Model 2 diagnostics separately. Neither alters the
+V6 prediction. The agent enforces `autonomous_action_allowed = False`.
+
+**Model name:** V6 Compact\
+**Task:** Binary classification — NORMAL vs FLOW_INSTABILITY\
+**Dataset:** Petrobras 3W open dataset (Real wells, Class 0 and Class 4)\
 **Status:** Hackathon proof-of-concept. **NOT validated for production deployment.**
 
 ---
@@ -182,8 +186,9 @@ Invalid inputs raise `InferenceInputError` — never silently imputed.
    fluctuation amplitude. Very slow-developing or quiescent instability events
    with small amplitude changes may not be captured.
 
-5. **10-minute window latency.** The model requires a complete 10-minute window.
-   It does not provide sub-minute early warning.
+5. **Window duration.** Evaluation used complete 10-minute windows. Inference
+   accepts 60 or more samples. Shorter inputs lack the same evaluation basis.
+   The classifier does not provide sub-minute early warning.
 
 6. **Threshold not operationally tuned.** Threshold = 0.50 was fixed before test
    evaluation. The optimal operating point for a specific application depends on

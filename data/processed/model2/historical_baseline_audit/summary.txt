@@ -1,0 +1,59 @@
+REAL 600s targets. History [T-H,T) same file and well, continuous 1 Hz.
+Only sensor columns read from source. Previous event samples allowed, no label filter.
+Window statistics available at T+600 only. History fixed before T.
+Retained = any common sensor >=80% valid in each interval. Counts n_* are usable sensors.
+any_* counts windows with at least one computable sensor for that statistic.
+Historical population std and first differences use finite samples in order.
+Ratios undefined for |denominator| <= 1e-6 * max(1, absolute historical quartiles).
+This numerical guard is not a calibrated sensor resolution threshold.
+Matched NORMAL eta squared = between-well fraction of variance, window weighted.
+Between = IQR of well medians. Within = median within-well IQR. No pooled fitting.
+ seconds  target  windows  retained    percent  wells  retained_wells  short  gap  no_shared  any_delta  any_mean_ratio  any_robust  any_std_ratio  any_range_ratio  any_diff_std_ratio
+     600       0    18245     18241  99.978076     23              23      0    0          4      18241           18241       18031          18208            18212               17838
+     600       4     3778      3778 100.000000      7               7      0    0          0       3778            3778        3756           3765             3766                3760
+     600     109      313       313 100.000000      6               6      0    0          0        313             313         313            313              313                 313
+    1800       0    18245     18242  99.983557     23              23      0    0          3      18242           18242       18230          18239            18239               18147
+    1800       4     3778      3778 100.000000      7               7      0    0          0       3778            3778        3765           3776             3776                3774
+    1800     109      313       313 100.000000      6               6      0    0          0        313             313         313            313              313                 313
+    3600       0    18245     18245 100.000000     23              23      0    0          0      18245           18245       18243          18245            18245               18187
+    3600       4     3778      3778 100.000000      7               7      0    0          0       3778            3778        3771           3778             3778                3777
+    3600     109      313       313 100.000000      6               6      0    0          0        313             313         313            313              313                 313
+Sensor-window counts and median eta squared across sensors
+                        paired  available  guarded  guard_pct  absolute_eta2  relative_eta2  reduction
+seconds feature
+600     delta            87287      87287        0   0.000000       0.717216       0.009639   0.716402
+        diff_std_ratio   87287      52421    34866  39.944092       0.859594       0.016029   0.813055
+        mean_ratio       87287      75799    11488  13.161181       0.937924       0.002330   0.935594
+        range_ratio      87287      67095    20192  23.132883       0.873049       0.003119   0.836614
+        robust           87287      64404    22883  26.215817       0.891829       0.008573   0.835207
+        std_ratio        87287      66719    20568  23.563646       0.873049       0.009580   0.836741
+1800    delta            87333      87333        0   0.000000       0.717506       0.015589   0.712546
+        diff_std_ratio   87333      57064    30269  34.659293       0.856023       0.009551   0.846472
+        mean_ratio       87333      75841    11492  13.158829       0.937939       0.004880   0.932580
+        range_ratio      87333      69129    18204  20.844354       0.858468       0.006562   0.851905
+        robust           87333      67403    19930  22.820698       0.887088       0.005040   0.843872
+        std_ratio        87333      69058    18275  20.925652       0.858468       0.009976   0.852272
+3600    delta            87348      87348        0   0.000000       0.717584       0.021566   0.707390
+        diff_std_ratio   87348      58672    28676  32.829601       0.861166       0.007253   0.855897
+        mean_ratio       87348      75853    11495  13.160004       0.937942       0.016258   0.889240
+        range_ratio      87348      69963    17385  19.903146       0.867772       0.041319   0.864391
+        robust           87348      68192    19156  21.930668       0.901355       0.004858   0.883717
+        std_ratio        87348      69952    17396  19.915739       0.867772       0.025057   0.865337
+Coverage below 95% (descriptive flag)
+Empty DataFrame
+Columns: [seconds, well, windows, retained, percent, wells, retained_wells, short, gap, no_shared, any_delta, any_mean_ratio, any_robust, any_std_ratio, any_range_ratio, any_diff_std_ratio, target]
+Index: []
+Interpretation for the audited inventory
+Recommend 600s history and mean minus historical median as the first experiment.
+It has the shortest warm-up and lowest median well eta squared for differences.
+1800s is a useful sensitivity check for ratios. 3600s reduces guarded denominators,
+but requires an hour of prior data and increases residual well association for deltas.
+Longer intervals can dilute short outages under the 80% rule. No timestamp gaps.
+Only NORMAL lost windows: 600s loses two on 02 and one each on 03 and 41.
+1800s loses three on 03. No 3600s losses. No material class or well exclusion.
+Sensor availability still differs by target. At 600s the average usable sensor count
+is 3.97 for NORMAL, 3.51 for FLOW and 5 for TRANSIENT. Avoid complete-case filtering.
+Ratios can remain extreme even after guarding. Temperature ratios depend on scale.
+Keep prior observations even during ongoing events, since labels are unavailable.
+This may attenuate persistent events. Reduced well association does not establish
+class separation. Retain well-disjoint evaluation and fit transforms on training wells only.

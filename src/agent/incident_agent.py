@@ -43,6 +43,7 @@ PUBLIC INTERFACE
     recent_alarm          optional   str | None
     maintenance_context   optional   str | None
     operator_note         optional   str | None
+    diagnostic_context    optional   dict with frame, window_start and input_id
 
   Returns:
     model_prediction        "NORMAL" | "FLOW_INSTABILITY"
@@ -62,6 +63,7 @@ PUBLIC INTERFACE
 """
 from __future__ import annotations
 
+import logging
 from typing import Any, Union
 
 import numpy as np
@@ -351,6 +353,48 @@ def _build_summary(
 # Public API
 # ---------------------------------------------------------------------------
 
+def _diagnostic_evidence(context, samples, well_id) -> dict:
+    """Isolate optional diagnostics from the completed V6 assessment."""
+    unavailable = {
+        "model2_type": "diagnostic_evidence",
+        "predictive_classification": False,
+        "autonomous_action_allowed": False,
+        "evidence_level": "unavailable",
+        "evidence_reasons": ["No diagnostic assessment was completed."],
+        "cross_sensor_consistency": "insufficient_evidence",
+        "compared_directions": {},
+        "sensor_diagnostics": {},
+        "limitations": [],
+        "provenance": None,
+    }
+    try:
+        from src.model2_diagnostics import diagnose_window
+
+        if not isinstance(context, dict) or not {"frame", "window_start", "input_id"} <= context.keys():
+            raise ValueError("Expected frame, window_start and input_id")
+        evidence = diagnose_window(
+            context["frame"], window_start=context["window_start"],
+            input_id=context["input_id"], expected_well_id=well_id,
+            expected_p_tpt=samples,
+        )
+        if (evidence.keys() != unavailable.keys()
+                or evidence["model2_type"] != "diagnostic_evidence"
+                or evidence["predictive_classification"] is not False
+                or evidence["autonomous_action_allowed"] is not False
+                or evidence["evidence_level"] not in ("insufficient", "limited", "sufficient")):
+            raise RuntimeError("Unexpected Model 2 evidence contract")
+        return evidence
+    except ValueError as exc:
+        logging.getLogger(__name__).warning("Diagnostic context rejected: %s", exc)
+        unavailable["limitations"].append(
+            "Check the source, well and alignment with the 600-second pressure window."
+        )
+    except Exception:
+        logging.getLogger(__name__).exception("Model 2 diagnostic failure")
+        unavailable["limitations"].append("Sensor diagnostics failed. Review the source data manually.")
+    return unavailable
+
+
 def analyse(payload: dict) -> dict:
     """
     Run the full incident-analysis workflow for one 10-minute P-TPT window.
@@ -370,6 +414,7 @@ def analyse(payload: dict) -> dict:
     -------
     dict
         See module docstring for field descriptions.
+        Supplying diagnostic_context adds a separate diagnostic_evidence section.
         ``autonomous_action_allowed`` is always ``False``.
 
     Raises
@@ -434,7 +479,7 @@ def analyse(payload: dict) -> dict:
     )
 
     # --- 9. Compose output ---
-    return {
+    result = {
         "model_prediction":         model_prediction,
         "risk_probability":         risk_probability,
         "risk_level":               risk_level,
@@ -446,3 +491,8 @@ def analyse(payload: dict) -> dict:
         "autonomous_action_allowed": False,          # ALWAYS False — never changes
         "model_version":            MODEL_VERSION,
     }
+    if "diagnostic_context" in payload:
+        result["diagnostic_evidence"] = _diagnostic_evidence(
+            payload["diagnostic_context"], samples, well_id
+        )
+    return result

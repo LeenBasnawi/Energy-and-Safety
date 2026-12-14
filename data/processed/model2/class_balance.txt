@@ -1,0 +1,13 @@
+600 samples, step 600. Require 1 Hz. Usable = any candidate sensor >=80% present.
+REAL pure blocks 24942 irregular 0
+0 pure 19901 600s 19901 files 650 real wells 24 share 79.79% usable 18245 usable wells 23 group CV possible {'WELL-00002': 5896, 'WELL-00006': 3277, 'WELL-00001': 2702, 'WELL-00041': 1606, 'WELL-00005': 1569, 'WELL-00003': 753, 'WELL-00035': 430, 'WELL-00010': 342, 'WELL-00034': 307, 'WELL-00033': 243, 'WELL-00019': 232, 'WELL-00038': 200, 'WELL-00004': 132, 'WELL-00037': 107, 'WELL-00039': 97, 'WELL-00016': 91, 'WELL-00014': 82, 'WELL-00042': 81, 'WELL-00040': 29, 'WELL-00036': 27, 'WELL-00007': 22, 'WELL-00015': 14, 'WELL-00020': 6}
+3 pure 922 600s 922 files 32 real wells 2 share 3.70% usable 920 usable wells 2 two-well diagnostic only {'WELL-00014': 891, 'WELL-00001': 29}
+4 pure 3779 600s 3779 files 343 real wells 7 share 15.15% usable 3778 usable wells 7 group CV possible {'WELL-00002': 1232, 'WELL-00010': 913, 'WELL-00004': 473, 'WELL-00005': 418, 'WELL-00001': 402, 'WELL-00014': 230, 'WELL-00007': 110}
+9 pure 27 600s 27 files 2 real wells 2 share 0.11% usable 27 usable wells 2 two-well diagnostic only {'WELL-00042': 25, 'WELL-00016': 2}
+109 pure 313 600s 313 files 12 real wells 6 share 1.25% usable 313 usable wells 6 group CV possible {'WELL-00042': 128, 'WELL-00014': 112, 'WELL-00037': 23, 'WELL-00040': 21, 'WELL-00041': 19, 'WELL-00016': 10}
+SIMULATED pure blocks 18190 irregular 0
+0 pure 1478 600s 1478 files 150 real wells 0 share 8.13% usable 1478 usable wells 0 not applicable {}
+3 pure 7077 600s 7077 files 74 real wells 0 share 38.91% usable 7077 usable wells 0 not applicable {}
+4 pure 0 600s 0 files 0 real wells 0 share 0.00% usable 0 usable wells 0 not applicable {}
+9 pure 5107 600s 5107 files 150 real wells 0 share 28.08% usable 5107 usable wells 0 not applicable {}
+109 pure 4528 600s 4528 files 150 real wells 0 share 24.89% usable 4528 usable wells 0 not applicable {}

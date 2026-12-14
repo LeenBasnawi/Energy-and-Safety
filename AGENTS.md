@@ -19,7 +19,9 @@ The implemented MVP includes:
 - Trained model artefact (`models/3w_v6_compact_final.joblib`)
 - Project documentation (`docs/`)
 
-The current MVP scope is binary:
+Model 2 provides optional, non-predictive Sensor Diagnostic Evidence through the same agent. Verified dashboard demos show this section separately. It cannot alter risk, prediction or human review. The diagnostic rules are in `src/model2_diagnostics.py`.
+
+The Model 1 predictive scope is binary:
 
 - `NORMAL`
 - `FLOW_INSTABILITY`
@@ -84,18 +86,18 @@ The following safety rules are fundamental to the project:
 ## Testing
 
 - **pytest** is used for automated testing
-- Current validated status: **128 tests passed, 0 failures**
+- Current validated status: **166 tests passed, 0 failures**
 
 Run all tests:
 
 ```bash
-pytest tests/
+venv/Scripts/python.exe -m pytest tests/
 ```
 
 Run a single test:
 
 ```bash
-pytest tests/test_<module>.py::test_<function>
+venv/Scripts/python.exe -m pytest tests/test_<module>.py::test_<function>
 ```
 
 ## Build / Environment
@@ -113,6 +115,6 @@ pytest tests/test_<module>.py::test_<function>
 
 This repository represents the validated hackathon MVP only.
 
-Experimental or incomplete future work is intentionally excluded from the submission.
+Model 2 research scripts and processed results are retained as scientific provenance. Predictive Model 2 work is suspended. See docs/model2_target_strategy.md and data/processed/model2/.
 
 Any future model expansion, additional event classes, live OT integration, or production deployment requires separate validation and must preserve the current human-in-the-loop safety constraints.

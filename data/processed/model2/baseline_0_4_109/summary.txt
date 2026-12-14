@@ -1,0 +1,197 @@
+REAL 600s | sklearn 1.7.2 | 0 NORMAL, 4 FLOW_INSTABILITY, 109 HYDRATE_TRANSIENT
+Training-only median imputation, StandardScaler, LogisticRegression balanced, max_iter=3000.
+No resampling. Confusion rows true, columns predicted. Undefined ratios blank.
+Per-well macro scores blank if any class absent. F1 uses 2TP/(actual+predicted).
+target
+0      18245
+4       3778
+109      313
+target
+0      0.816843
+4      0.169144
+109    0.014013
+Feature allowlist and missing counts
+P-TPT__valid_ratio                0
+P-TPT__mean                    1513
+P-TPT__std                     1513
+P-TPT__range                   1513
+P-TPT__iqr                     1513
+P-TPT__slope                   1513
+P-TPT__first_diff_mean         1513
+P-TPT__first_diff_std          1513
+P-PDG__valid_ratio                0
+P-PDG__mean                    4292
+P-PDG__std                     4292
+P-PDG__range                   4292
+P-PDG__iqr                     4292
+P-PDG__slope                   4292
+P-PDG__first_diff_mean         4292
+P-PDG__first_diff_std          4292
+T-TPT__valid_ratio                0
+T-TPT__mean                    1022
+T-TPT__std                     1022
+T-TPT__range                   1022
+T-TPT__iqr                     1022
+T-TPT__slope                   1022
+T-TPT__first_diff_mean         1022
+T-TPT__first_diff_std          1022
+P-MON-CKP__valid_ratio            0
+P-MON-CKP__mean                7128
+P-MON-CKP__std                 7128
+P-MON-CKP__range               7128
+P-MON-CKP__iqr                 7128
+P-MON-CKP__slope               7128
+P-MON-CKP__first_diff_mean     7128
+P-MON-CKP__first_diff_std      7128
+T-JUS-CKP__valid_ratio            0
+T-JUS-CKP__mean               10377
+T-JUS-CKP__std                10377
+T-JUS-CKP__range              10377
+T-JUS-CKP__iqr                10377
+T-JUS-CKP__slope              10377
+T-JUS-CKP__first_diff_mean    10377
+T-JUS-CKP__first_diff_std     10377
+lowo
+windows                 22336
+present               0|4|109
+errors                  12132
+error_rate           0.543159
+balanced_accuracy    0.553352
+macro_f1             0.354716
+support_0               18245
+predicted_0              9515
+precision_0          0.832265
+recall_0             0.434037
+f1_0                 0.570533
+true0_pred0              7919
+true0_pred4              9061
+true0_pred109            1265
+support_4                3778
+predicted_4             11174
+precision_4           0.18552
+recall_4             0.548703
+f1_4                 0.277287
+true4_pred0              1535
+true4_pred4              2073
+true4_pred109             170
+support_109               313
+predicted_109            1647
+precision_109        0.128719
+recall_109           0.677316
+f1_109               0.216327
+true109_pred0              61
+true109_pred4              40
+true109_pred109           212
+      0     4     109
+0    7919  9061  1265
+4    1535  2073   170
+109    61    40   212
+Wells by error rate
+      well  windows  errors  error_rate  error_share  window_share
+WELL-00033      243     243    1.000000     0.020030      0.010879
+WELL-00020        6       6    1.000000     0.000495      0.000269
+WELL-00038      200     197    0.985000     0.016238      0.008954
+WELL-00002     7128    5899    0.827581     0.486235      0.319126
+WELL-00037      130     107    0.823077     0.008820      0.005820
+WELL-00007      132     100    0.757576     0.008243      0.005910
+WELL-00014      424     312    0.735849     0.025717      0.018983
+WELL-00006     3277    2386    0.728105     0.196670      0.146714
+WELL-00010     1255     913    0.727490     0.075256      0.056187
+WELL-00016      101      65    0.643564     0.005358      0.004522
+WELL-00042      209     119    0.569378     0.009809      0.009357
+WELL-00001     3104    1345    0.433312     0.110864      0.138968
+WELL-00040       50      21    0.420000     0.001731      0.002239
+WELL-00039       97      29    0.298969     0.002390      0.004343
+WELL-00019      232      31    0.133621     0.002555      0.010387
+WELL-00005     1987     242    0.121792     0.019947      0.088960
+WELL-00004      605      56    0.092562     0.004616      0.027086
+WELL-00041     1625      61    0.037538     0.005028      0.072753
+WELL-00003      753       0    0.000000     0.000000      0.033712
+WELL-00034      307       0    0.000000     0.000000      0.013745
+WELL-00015       14       0    0.000000     0.000000      0.000627
+WELL-00035      430       0    0.000000     0.000000      0.019251
+WELL-00036       27       0    0.000000     0.000000      0.001209
+Transient-positive wells
+      well  support_109  predicted_109  precision_109  recall_109   f1_109
+WELL-00037           23            130       0.176923    1.000000 0.300654
+WELL-00014          112            360       0.302778    0.973214 0.461864
+WELL-00016           10             14       0.714286    1.000000 0.833333
+WELL-00042          128            112       0.625000    0.546875 0.583333
+WELL-00040           21              0            NaN    0.000000 0.000000
+WELL-00041           19              0            NaN    0.000000 0.000000
+Mean recall over supporting wells
+recall_0      0.597418
+recall_4      0.423800
+recall_109    0.586682
+sgkf3
+windows                 22336
+present               0|4|109
+errors                  12995
+error_rate           0.581796
+balanced_accuracy     0.61647
+macro_f1             0.351144
+support_0               18245
+predicted_0              6727
+precision_0          0.904118
+recall_0             0.333352
+f1_0                 0.487106
+true0_pred0              6082
+true0_pred4             10805
+true0_pred109            1358
+support_4                3778
+predicted_4             13925
+precision_4          0.218025
+recall_4               0.8036
+f1_4                 0.342993
+true4_pred0               639
+true4_pred4              3036
+true4_pred109             103
+support_109               313
+predicted_109            1684
+precision_109        0.132423
+recall_109            0.71246
+f1_109               0.223335
+true109_pred0               6
+true109_pred4              84
+true109_pred109           223
+      0      4     109
+0    6082  10805  1358
+4     639   3036   103
+109     6     84   223
+Wells by error rate
+      well  windows  errors  error_rate  error_share  window_share
+WELL-00038      200     200    1.000000     0.015391      0.008954
+WELL-00016      101      96    0.950495     0.007387      0.004522
+WELL-00007      132     112    0.848485     0.008619      0.005910
+WELL-00002     7128    5896    0.827160     0.453713      0.319126
+WELL-00037      130     107    0.823077     0.008234      0.005820
+WELL-00005     1987    1569    0.789633     0.120739      0.088960
+WELL-00014      424     315    0.742925     0.024240      0.018983
+WELL-00006     3277    2387    0.728410     0.183686      0.146714
+WELL-00040       50      35    0.700000     0.002693      0.002239
+WELL-00042      209     145    0.693780     0.011158      0.009357
+WELL-00039       97      44    0.453608     0.003386      0.004343
+WELL-00001     3104    1209    0.389497     0.093036      0.138968
+WELL-00019      232      87    0.375000     0.006695      0.010387
+WELL-00033      243      90    0.370370     0.006926      0.010879
+WELL-00020        6       2    0.333333     0.000154      0.000269
+WELL-00010     1255     342    0.272510     0.026318      0.056187
+WELL-00004      605     132    0.218182     0.010158      0.027086
+WELL-00041     1625     227    0.139692     0.017468      0.072753
+WELL-00003      753       0    0.000000     0.000000      0.033712
+WELL-00034      307       0    0.000000     0.000000      0.013745
+WELL-00015       14       0    0.000000     0.000000      0.000627
+WELL-00035      430       0    0.000000     0.000000      0.019251
+WELL-00036       27       0    0.000000     0.000000      0.001209
+Transient-positive wells
+      well  support_109  predicted_109  precision_109  recall_109   f1_109
+WELL-00016           10             14       0.000000    0.000000 0.000000
+WELL-00037           23            130       0.176923    1.000000 0.300654
+WELL-00014          112            292       0.369863    0.964286 0.534653
+WELL-00040           21             26       0.538462    0.666667 0.595745
+WELL-00042          128            101       0.584158    0.460938 0.515284
+WELL-00041           19            181       0.104972    1.000000 0.190000
+Mean recall over supporting wells
+recall_0      0.450944
+recall_4      0.571429
+recall_109    0.681982
