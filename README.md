@@ -4,6 +4,12 @@
 
 ---
 
+## Live Demo
+
+[Open the Energy & Safety Dashboard](https://polished-layer-cake-mitchell.trycloudflare.com)
+
+This temporary demo URL works only while the local demo tunnel is running.
+
 ## Problem
 
 Well operators interpret pressure readings alongside alarms, maintenance records
