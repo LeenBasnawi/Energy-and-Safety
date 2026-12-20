@@ -6,9 +6,9 @@
 
 ## Live Demo
 
-[Open the Energy & Safety Dashboard](https://polished-layer-cake-mitchell.trycloudflare.com)
+[Open the Energy & Safety Dashboard](https://energy-safety-leen.onrender.com)
 
-This temporary demo URL works only while the local demo tunnel is running.
+The free Render backend may take a minute to wake up after inactivity. Use demo data only. Incident history is shared and may reset.
 
 ## Problem
 
