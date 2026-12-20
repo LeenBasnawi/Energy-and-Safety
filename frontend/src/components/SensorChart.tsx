@@ -1,17 +1,4 @@
-/**
- * SensorChart.tsx
- * ===============
- * Observational P-TPT sensor time-series chart.
- *
- * Renders the exact sample array submitted with a successful analysis request.
- * Does not classify, threshold, smooth, downsample, or rescale values.
- * Does not imply control authority.
- *
- * Props
- * -----
- *   samples — number[]  exact p_tpt_samples from a successful AnalyseRequest
- */
-
+import { Icon } from './Icon'
 import { useMemo } from 'react'
 import {
   ResponsiveContainer,
@@ -52,35 +39,37 @@ export function SensorChart({ samples }: SensorChartProps) {
     [samples],
   )
 
-  // Guard: safe fallback for empty array (should not occur in normal flow)
-  if (samples.length === 0) {
-    return (
-      <p style={{ color: '#57606a', fontSize: '0.875rem', margin: 0 }}>
-        No sensor samples to display.
-      </p>
-    )
-  }
-
-  const minVal = Math.min(...samples)
-  const maxVal = Math.max(...samples)
-
-  return (
+  return <section className="card pad" id="sensors">
+    <div className="bar">
+      <h2><Icon name="pulse" />Sensor Data</h2>
+      <span className="badge"><i />P-TPT</span>
+    </div>
+    <p className="sub">Current analysis window{samples.length ? ' · ' + samples.length + ' samples' : ''}</p>
+    {samples.length === 0 ? <div className="chart-empty">
+      <Icon name="sensor" size={30} />
+      <strong>Awaiting analysis</strong>
+      Run an analysis to view the pressure trace.
+    </div> :
     <figure aria-label="P-TPT sensor readings chart" style={{ margin: 0 }}>
       {/* Accessible text alternative — visually hidden, screen-reader visible */}
       <figcaption style={visuallyHidden}>
         P-TPT sensor time series. {samples.length} samples submitted.
-        Minimum: {minVal.toFixed(1)} kPa. Maximum: {maxVal.toFixed(1)} kPa.
+        Minimum: {Math.min(...samples).toFixed(1)} kPa. Maximum: {Math.max(...samples).toFixed(1)} kPa.
       </figcaption>
 
-      <ResponsiveContainer width="100%" height={260}>
+      <ResponsiveContainer width="100%" height={186}>
         <LineChart
           data={data}
-          margin={{ top: 8, right: 16, bottom: 28, left: 16 }}
+          margin={{ top: 14, right: 16, bottom: 20, left: 0 }}
         >
           <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
 
           <XAxis
             dataKey="t"
+            type="number"
+            domain={[0, 'dataMax']}
+            allowDecimals={false}
+            minTickGap={24}
             tickCount={7}
             interval="preserveStartEnd"
             tick={{ fontSize: 11 }}
@@ -94,7 +83,8 @@ export function SensorChart({ samples }: SensorChartProps) {
 
           <YAxis
             domain={['auto', 'auto']}
-            width={72}
+            width={74}
+            tickFormatter={v => Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 2 }).format(v)}
             tick={{ fontSize: 11 }}
             label={{
               value: 'P-TPT (kPa)',
@@ -105,7 +95,7 @@ export function SensorChart({ samples }: SensorChartProps) {
             }}
           />
 
-          <Tooltip
+          <Tooltip contentStyle={{ borderRadius: 10, borderColor: "#dbe6ec" }}
             formatter={(value) =>
               typeof value === 'number'
                 ? [`${value.toFixed(1)} kPa`, 'P-TPT']
@@ -117,7 +107,7 @@ export function SensorChart({ samples }: SensorChartProps) {
           <Line
             type="linear"
             dataKey="v"
-            stroke="#3b82d4"
+            stroke="#008b95"
             strokeWidth={1.5}
             dot={false}
             isAnimationActive={false}
@@ -125,5 +115,6 @@ export function SensorChart({ samples }: SensorChartProps) {
         </LineChart>
       </ResponsiveContainer>
     </figure>
-  )
+    }
+  </section>
 }

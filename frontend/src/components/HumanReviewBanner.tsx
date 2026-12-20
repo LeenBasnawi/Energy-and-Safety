@@ -74,7 +74,7 @@ export function HumanReviewBanner({ required, riskLevel }: HumanReviewBannerProp
       role="alert"
       aria-live="assertive"
       style={{
-        display: 'flex',
+        display: 'block',
         alignItems: 'flex-start',
         gap: '8px',
         padding: '12px 16px',
@@ -85,10 +85,10 @@ export function HumanReviewBanner({ required, riskLevel }: HumanReviewBannerProp
         fontWeight: cfg.fontWeight,
         fontSize: riskLevel === 'HIGH' ? '1rem' : '0.9rem',
         lineHeight: 1.5,
-        marginBottom: '16px',
+        marginTop: '16px',
       }}
     >
-      <span style={{ flexShrink: 0, fontWeight: 700 }}>{cfg.prefix}</span>
+      <span style={{ flexShrink: 0, fontWeight: 700 }}>{cfg.prefix}</span>{' '}
       <span>{cfg.message}</span>
     </div>
   )
